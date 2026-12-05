@@ -12,6 +12,9 @@
   var cooked = load("vn_cooked", {});      // recipeId -> times
   var skillCount = load("vn_skills", {});  // skillId -> times
   var us = load("vn_us", false);           // false = metric
+  var theme = load("vn_theme", "light");
+  function applyTheme() { document.body.setAttribute("data-theme", theme); var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = theme === "dark" ? "#0E1712" : "#F6F0E4"; }
+  applyTheme();
   var savePantry = function () { save("vn_pantry", Array.from(pantry)); };
 
   // ---------- helpers ----------
@@ -109,8 +112,8 @@
   var pq = "";
   function renderPantry() {
     var el = $("#pantry"), canMake = RECIPES.filter(function (r) { return status(r).ready; }).length;
-    var h = "<h1>Pantry</h1><p class='sub'>Tap what you have. It remembers.</p>";
-    h += "<div class='stat'><div class='row'><div><b>" + pantry.size + "</b><br><span class='sub'>in your pantry</span></div><div><b>" + canMake + "</b><br><span class='sub'>you can cook</span></div></div></div>";
+    var h = "<div class='top'><div><h1>What's in<br>your pantry?</h1><p class='sub'>Tap what you have. It remembers.</p></div><button class='iconbtn' id='theme' aria-label='Light or dark'>" + (theme === "dark" ? "☀" : "☾") + "</button></div>";
+    h += "<div class='stats'><div class='stat'><b>" + pantry.size + "</b><span>in your pantry</span></div><div class='stat g'><b>" + canMake + "</b><span>you can cook now</span></div></div>";
     h += "<button class='btn' id='seewhat' style='margin-bottom:14px'>See what I can make</button>";
     h += "<input type='search' id='pq' placeholder='Find an ingredient' value='" + esc(pq) + "'>";
     Object.keys(CATS).forEach(function (c) {
@@ -124,6 +127,7 @@
     });
     h += "<div style='margin-top:20px'><button class='btn ghost' id='clr'>Clear everything</button></div>";
     el.innerHTML = h;
+    $("#theme").onclick = function () { theme = theme === "dark" ? "light" : "dark"; save("vn_theme", theme); applyTheme(); renderPantry(); };
     var q = $("#pq", el);
     q.oninput = function () { pq = q.value; var pos = q.selectionStart; renderPantry(); var n = $("#pq"); n.focus(); n.setSelectionRange(pos, pos); };
     $$(".chip", el).forEach(function (c) {
@@ -167,13 +171,17 @@
     st.swaps.slice(0, 1).forEach(function (s) { h += "<div class='swapnote'>Swap " + esc(s.n) + " → " + esc(s.sw.name) + "</div>"; });
     return h + "</div></div>";
   }
-  function bindCards(el) { $$(".card[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r); }; }); }
+  function bindCards(el) { $$("[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r); }; }); }
   function renderExplore() {
     var el = $("#explore");
-    var h = "<h1>Explore</h1><p class='sub'>Ideas from your shelf, pairings and skills.</p><div class='seg'>";
+    var h = "<h1>What shall<br>we cook?</h1><p class='sub'>Ideas from your shelf, pairings and skills.</p><div class='seg'>";
     ["Recipes", "Pairs", "Skills"].forEach(function (t) { h += "<button data-s='" + t + "' class='" + (exploreSub === t ? "on" : "") + "'>" + t + "</button>"; });
     h += "</div>";
     if (exploreSub === "Recipes") {
+      if (exploreFilter === "All" && !exploreQ) {
+        var best = RECIPES.slice().filter(function (r) { return r.track === "Mains" || r.track === "Protein" || r.track === "Snacks"; }).sort(function (a, b) { return status(a).miss.length - status(b).miss.length; })[0];
+        if (best) { var bs = status(best); h += "<div class='hero' data-r='" + best.id + "'><div><div class='k'>" + (bs.ready ? "Cook this now" : "Closest match") + "</div><div class='n'>" + esc(best.name) + "</div><div class='m'>" + best.time + " min · " + (bs.ready ? "you have everything" : "missing " + bs.miss.length) + "</div></div><div class='bub'>" + best.emoji + "</div></div>"; }
+      }
       h += "<input type='search' id='eq' placeholder='Chickpeas, sauce, roast…' value='" + esc(exploreQ) + "'><div class='scroll'>";
       TRACKS.forEach(function (t) { h += "<span class='chip" + (exploreFilter === t ? " on" : "") + "' data-f='" + t + "'>" + t + "</span>"; });
       h += "</div><div style='height:12px'></div>";
@@ -213,16 +221,17 @@
   function recipeSheet(id, servings) {
     var r = byId[id]; if (!r) return;
     var sv = servings || r.base, st = status(r), sc = scaled(r, sv);
-    var h = "<div class='big'>" + r.emoji + "</div><h3>" + esc(r.name) + "</h3><p class='sub'>" + r.track + " · " + r.time + " min</p>";
+    var h = "<div class='herotile pic " + r.track + "'>" + r.emoji + "</div><h3>" + esc(r.name) + "</h3><p class='sub'>" + r.track + " · " + r.time + " min</p>";
     h += "<div class='stepper'><button id='dn'>−</button><span><b>" + sv + "</b> " + (sv === 1 ? "serving" : "servings") + "</span><button id='up'>+</button></div>";
     h += "<div class='seg' style='margin-bottom:6px'><button data-u='m' class='" + (us ? "" : "on") + "'>Metric</button><button data-u='us' class='" + (us ? "on" : "") + "'>US</button></div>";
-    h += "<h2>Ingredients</h2>";
+    h += "<h2>Ingredients</h2><div class='ingbox'>";
     sc.forEach(function (i, k) {
       var s = st.items[k];
       var right = s.s === "have" ? "<span class='ok'>✓ have</span>" : s.s === "swap" ? "<span class='swapnote'>swap: " + esc(s.sw.name) + "</span>" : "<span class='miss'>need</span>";
       h += "<div class='ingrow'><span>" + (i[2] === "pinch" ? "" : "<b>" + fmt(i[1], i[2]) + "</b> ") + esc(i[0]) + "</span>" + right + "</div>";
     });
     if (r.water) h += "<div class='ingrow'><span class='sub'>Plus " + esc(scaleWater(r.water, sv / r.base)) + "</span><span></span></div>";
+    h += "</div>";
     h += "<h2>Steps</h2>";
     r.steps.forEach(function (s, k) {
       h += "<div class='step'><div class='n'>" + (k + 1) + "</div><div>" + esc(s[0]) + (s[1] ? "<br>" + s[1].map(function (x) { return "<span class='pill'>" + esc(SKILLS[x].name) + (skillCount[x] ? "" : " · new") + "</span>"; }).join("") : "") + "</div></div>";
@@ -257,7 +266,7 @@
     var bases = RECIPES.filter(function (r) { return r.track === "Base"; });
     var mains = RECIPES.filter(function (r) { return MAINSET.indexOf(r.track) > -1; });
     var sauces = RECIPES.filter(function (r) { return r.track === "Sauces"; });
-    var h = "<h1>Create</h1><p class='sub'>Pick a base, a main and a sauce. I order the work.</p><h2>Quick combos</h2><div class='scroll'>";
+    var h = "<h1>Build a<br>meal</h1><p class='sub'>Pick a base, a main and a sauce. I order the work.</p><h2>Quick combos</h2><div class='scroll'>";
     COMBOS.forEach(function (c, k) { h += "<span class='chip' data-c='" + k + "'>" + c.map(function (x) { return byId[x].name; }).join(" + ") + "</span>"; });
     h += "</div>";
     function group(title, list, sel, key) {
@@ -297,7 +306,7 @@
   // ---------- PREP ----------
   function renderPrep() {
     var el = $("#prep");
-    var h = "<h1>Prep</h1><p class='sub'>What you plan to cook, and what to pick up.</p>";
+    var h = "<h1>Your prep<br>list</h1><p class='sub'>What you plan to cook, and what to pick up.</p>";
     if (!prep.length) { el.innerHTML = h + "<div class='soon'>Nothing in prep. Open a recipe and tap “Add to prep”.</div>"; return; }
     h += "<h2>Cooking</h2>";
     prep.forEach(function (p) { var r = byId[p.id]; h += "<div class='card' data-r='" + r.id + "' data-sv='" + p.servings + "'><div class='pic " + r.track + "'>" + r.emoji + "</div><div class='meta'><b>" + esc(r.name) + "</b><br><span class='sub'>" + p.servings + " servings · " + r.time + " min</span></div><button class='btn ghost sm' data-rm='" + r.id + "'>✕</button></div>"; });
@@ -318,7 +327,7 @@
   var chat = [];
   var STARTERS = ["What should I buy first to start cooking more?", "What can I swap for tahini?", "Why does my tahini sauce go clumpy?", "Plan dinner and tomorrow's lunch from my pantry"];
   function chefSheet() {
-    var h = "<h3>Chef</h3><p class='sub'>Knows your pantry and the classic techniques.</p><div id='msgs'></div>";
+    var h = "<h3>Chef ✦</h3><p class='sub'>Knows your pantry and the classic techniques.</p><div id='msgs'></div>";
     h += "<div class='chips' id='starters' style='margin-top:10px'>" + STARTERS.map(function (s) { return "<span class='chip'>" + esc(s) + "</span>"; }).join("") + "</div>";
     h += "<div class='chatbar'><input type='text' id='ci' placeholder='Ask the chef'><button id='cs'>↑</button></div>";
     sheet(h, function (s) {

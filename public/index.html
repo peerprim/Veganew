@@ -2,25 +2,27 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1410">
+<meta name="theme-color" content="#F6F0E4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Veganew">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Veganew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-</head><body>
+</head><body data-theme="light">
 <main>
  <section id="pantry"></section>
  <section id="explore" class="hide"></section>
  <section id="create" class="hide"></section>
  <section id="prep" class="hide"></section>
 </main>
-<button class="chef" id="chefbtn">✦ Ask chef</button>
+<button class="chef" id="chefbtn"><b>✦</b>Ask chef</button>
 <nav id="nav">
- <button data-t="pantry" class="on">Pantry</button>
- <button data-t="explore">Explore</button>
- <button data-t="create">Create</button>
- <button data-t="prep">Prep<span class="badge hide" id="prepbadge">0</span></button>
+ <button data-t="pantry" class="on"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.2 10a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 9z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg>Pantry</button>
+ <button data-t="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg>Explore</button>
+ <button data-t="create"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Create</button>
+ <button data-t="prep"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Prep<span class="badge hide" id="prepbadge">0</span></button>
 </nav>
 <div id="layer"></div>
 <script src="/data.js"></script>
