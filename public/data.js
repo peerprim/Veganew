@@ -123,3 +123,33 @@ const COMBOS = [
   ["tomato-pasta"],
   ["plain-rice","tofu-scramble","peanut-sauce"]
 ];
+
+// Ingredient icons for the pantry tiles
+const EMOJI = {"Rice":"🍚","Oats":"🌾","Pasta":"🍝","Potatoes":"🥔","Flour":"🌾","Quinoa":"🌱","Noodles":"🍜","Bread":"🍞","Tortillas":"🫓",
+"Black beans":"🫘","Kidney beans":"🫘","Red lentils":"🟠","Green/brown lentils":"🟤","Chickpeas":"🧆","White beans":"🫘","Tofu":"⬜","Tempeh":"🟫","Edamame":"🫛","Peas":"🟢",
+"Onion":"🧅","Garlic":"🧄","Carrots":"🥕","Cabbage":"🥬","Kale":"🥬","Spinach":"🍃","Beets":"🟣","Tinned tomatoes":"🥫","Lemon":"🍋","Bananas":"🍌","Apples":"🍎",
+"Cashews":"🥜","Walnuts":"🌰","Sunflower seeds":"🌻","Tahini":"🥣","Peanut butter":"🥜","Almonds":"🌰","Sesame seeds":"⚪",
+"Salt":"🧂","Olive oil":"🫒","Soy sauce":"🍶","Cumin":"🟤","Paprika":"🌶️","Curry powder":"🟡","Chilli":"🌶️","Nutritional yeast":"🧀",
+"Cocoa powder":"🍫","Maple / agave":"🍯","Baking powder":"🧁"};
+const CAT_SHORT = {"Grains & starch":"Grains","Legumes & protein":"Protein","Veg & fruit":"Veg & fruit","Nuts & seeds":"Nuts & seeds","Flavour shelf":"Flavour","Baking & sweet":"Sweet"};
+// Photos (AI-generated food photography). Local file where available, hosted otherwise.
+const P = "https://ai-thumbnails.s3.amazonaws.com/editor/e4130d80-cad4-4658-aeea-3d2818dd3c9d/";
+const PHOTOS = {
+ "plain-rice":P+"7a10227c-af8c-4216-887e-a5571585cc97.jpeg",
+ "crispy-chickpeas":P+"5aec230c-44a1-4201-aa1b-3693afcda4da.jpeg",
+ "tahini-lemon":P+"79d61402-909d-4c9e-9fb8-028a3c51687a.jpeg",
+ "peanut-sauce":"/img/peanut-sauce.jpg",
+ "cashew-cream":P+"b396f5d7-a5b9-44ad-a832-d38a5a043112.jpeg",
+ "tomato-sauce":P+"a1f6c2e1-7428-41f0-80e2-698c056dcce8.jpeg",
+ "hummus":P+"3eb71d9c-6703-49bf-a9dd-451609c2e630.jpeg",
+ "red-lentil-soup":P+"57f28dae-6349-45e5-bf35-eff77d3de243.jpeg",
+ "rice-beans-bowl":P+"94896ae5-7f07-4445-833a-d65adec8d28e.jpeg",
+ "cabbage-stirfry":P+"e02b348e-a638-4746-9386-44268ea70637.jpeg",
+ "tomato-pasta":P+"b33094bf-df5d-4862-a9af-fea18857119e.jpeg",
+ "tofu-scramble":P+"34cfe272-a564-486c-a586-f30983e253c1.jpeg",
+ "chickpea-curry":P+"5440a7c5-bf96-4e2e-b1a9-403231f82d3a.jpeg",
+ "oat-bites":P+"b418f6e6-9b01-499f-864f-4383106eb6c6.jpeg",
+ "banana-smoothie":P+"51f258e3-48c8-4689-a020-5632a03c46f5.jpeg"
+};
+RECIPES.forEach(function (r) { r.photo = PHOTOS[r.id] || null; });
+const STARTER = ["Rice","Onion","Garlic","Olive oil","Salt","Chickpeas"];
