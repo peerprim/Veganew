@@ -11,8 +11,8 @@
   var prep = load("vn_prep", []);          // [{id, servings}]
   var skillCount = load("vn_skills", {});  // skillId -> times
   var us = load("vn_us", false);           // false = metric
-  var theme = load("vn_theme", "light");
-  function applyTheme() { document.body.setAttribute("data-theme", theme); var m = $("meta[name=theme-color]"); if (m) m.content = theme === "dark" ? "#0B1812" : "#F7F2E7"; }
+  var theme = load("vn_theme", (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+  function applyTheme() { document.body.setAttribute("data-theme", theme); var m = $("meta[name=theme-color]"); if (m) m.content = theme === "dark" ? "#14120F" : "#FBF6EE"; }
   applyTheme();
   var savePantry = function () { save("vn_pantry", Array.from(pantry)); };
 
@@ -24,7 +24,7 @@
   // Photo with emoji fallback (if the photo fails to load the emoji tile stays)
   function pic(r, extra) { return "<div class='pic " + r.track + (extra ? " " + extra : "") + "'>" + r.emoji + (r.photo ? "<img src='" + r.photo + "' alt='' loading='lazy' onerror='this.remove()'>" : "") + "</div>"; }
   function header(eyebrow, title, sub) {
-    return "<div class='hd'><div><div class='eyebrow'>" + eyebrow + "</div><h1>" + title + "</h1>" + (sub ? "<p class='sub'>" + sub + "</p>" : "") + "</div><button class='chefh'><b>✦</b>Chef</button></div>";
+    return "<div class='hd'><h1>" + title + "</h1>" + (sub ? "<p class='sub'>" + sub + "</p>" : "") + "</div>";
   }
 
   // ---------- amounts: scaling, rounding, units ----------
@@ -86,18 +86,16 @@
   function show(t) {
     tab = t;
     $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
-    ["pantry", "explore", "create", "prep"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
+    ["pantry", "cook", "chef", "prep"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
     render(); window.scrollTo(0, 0);
   }
   $$("#nav button").forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
   function setCta(html, fn) { var c = $("#cta"); if (!html) { c.classList.add("hide"); c.innerHTML = ""; return; } c.classList.remove("hide"); c.innerHTML = html; $("button", c).onclick = fn; }
-  function bindChef() { $$(".chefh").forEach(function (b) { b.onclick = chefSheet; }); }
   function render() {
     if (tab === "pantry") renderPantry();
-    if (tab === "explore") renderExplore();
-    if (tab === "create") renderCreate();
+    if (tab === "cook") renderCook();
+    if (tab === "chef") renderChef();
     if (tab === "prep") renderPrep();
-    bindChef();
     var n = prep.length, bd = $("#prepbadge"); bd.textContent = n; bd.classList.toggle("hide", !n);
   }
 
@@ -114,37 +112,36 @@
   function closeSheet() { var b = $("#sheetbg"); if (b) b.remove(); }
 
   // ---------- PANTRY ----------
-  var pq = "", pcat = Object.keys(CATS)[0];
+  var pq = "";
   function tile(n) { return "<div class='tile" + (pantry.has(n) ? " on" : "") + "' data-n='" + esc(n) + "'><span class='e'>" + (EMOJI[n] || "🥣") + "</span><span class='n'>" + esc(n) + "</span><button class='i' data-i='" + esc(n) + "' aria-label='About " + esc(n) + "'>ⓘ</button></div>"; }
   function renderPantry() {
     var el = $("#pantry"), rc = readyCount();
-    var h = header("Step 1", "What do you<br>have?", "Tap to add. We show what you can cook.");
+    var h = header("", "What do you have?", "Tap what's in your kitchen.");
     if (!pantry.size && !pq) h += "<div class='quick'><b>New here?</b><p>Start with the basics most kitchens have.</p><button class='btn lime' id='basics'>Add the basics</button></div>";
     h += "<input type='search' id='pq' placeholder='Search an ingredient' value='" + esc(pq) + "'>";
     if (pq) {
       var all = []; Object.keys(CATS).forEach(function (c) { CATS[c].forEach(function (n) { if (n.toLowerCase().indexOf(pq.toLowerCase()) > -1) all.push(n); }); });
-      h += all.length ? "<div class='grid'>" + all.map(tile).join("") + "</div>" : "<div class='soon'>No match. Try another word.</div>";
+      h += "<div style='height:10px'></div>" + (all.length ? "<div class='grid'>" + all.map(tile).join("") + "</div>" : "<div class='soon'>No match. Try another word.</div>");
     } else {
-      h += "<div class='tabs'>" + Object.keys(CATS).map(function (c) {
+      Object.keys(CATS).forEach(function (c) {
         var n = CATS[c].filter(function (i) { return pantry.has(i); }).length;
-        return "<button data-c='" + esc(c) + "' class='" + (pcat === c ? "on" : "") + "'>" + CAT_SHORT[c] + (n ? "<i>" + n + "</i>" : "") + "</button>";
-      }).join("") + "</div><div class='grid'>" + CATS[pcat].map(tile).join("") + "</div>";
+        h += "<h2 class='sec'>" + esc(c) + " <i class='" + (n ? "has" : "") + "'>" + n + "/" + CATS[c].length + "</i></h2><div class='grid'>" + CATS[c].map(tile).join("") + "</div>";
+      });
     }
     h += "<div style='display:flex;justify-content:space-between;margin-top:20px'><button class='linkbtn' id='clr'>Clear all</button><button class='linkbtn' id='theme'>" + (theme === "dark" ? "Light mode" : "Dark mode") + "</button></div>";
     el.innerHTML = h;
     var q = $("#pq", el);
-    q.oninput = function () { pq = q.value; var pos = q.selectionStart; renderPantry(); bindChef(); var n = $("#pq"); n.focus(); n.setSelectionRange(pos, pos); };
-    $$(".tabs button", el).forEach(function (b) { b.onclick = function () { pcat = b.dataset.c; renderPantry(); bindChef(); }; });
+    q.oninput = function () { pq = q.value; var pos = q.selectionStart; renderPantry(); var n = $("#pq"); n.focus(); n.setSelectionRange(pos, pos); };
     $$(".tile", el).forEach(function (t) {
       t.onclick = function (e) {
         if (e.target.dataset.i) { ingredientSheet(e.target.dataset.i); return; }
-        var n = t.dataset.n; pantry.has(n) ? pantry.delete(n) : pantry.add(n); savePantry(); render();
+        var n = t.dataset.n, y = window.scrollY; pantry.has(n) ? pantry.delete(n) : pantry.add(n); savePantry(); render(); window.scrollTo(0, y);
       };
     });
     var b = $("#basics", el); if (b) b.onclick = function () { STARTER.forEach(function (n) { pantry.add(n); }); savePantry(); render(); };
     $("#clr").onclick = function () { if (pantry.size && confirm("Remove everything from your pantry?")) { pantry.clear(); savePantry(); render(); } };
     $("#theme").onclick = function () { theme = theme === "dark" ? "light" : "dark"; save("vn_theme", theme); applyTheme(); render(); };
-    if (pantry.size) setCta("<button class='btn'>See what I can cook <span class='l'>· " + rc + " →</span></button>", function () { exploreFilter = rc ? "Can make" : "All"; exploreSub = "Recipes"; show("explore"); });
+    if (pantry.size) setCta("<button class='btn'>See what I can cook <span class='l'>· " + rc + " ready →</span></button>", function () { cookSub = "Ideas"; cookFilter = rc ? "Can make" : "All"; show("cook"); });
     else setCta(null);
   }
 
@@ -166,35 +163,64 @@
     });
   }
 
-  // ---------- RECIPES ----------
-  var exploreSub = "Recipes", exploreFilter = "All", exploreQ = "";
+  // ---------- COOK (ideas, build, skills) ----------
+  var cookSub = "Ideas", cookFilter = "All", cookQ = "";
   var TRACKS = ["All", "Can make", "Base", "Sauces", "Mains", "Protein", "Snacks", "Dessert", "Smoothies"];
-  function renderExplore() {
-    var el = $("#explore");
-    var h = header("Step 2", "What shall<br>we cook?", exploreSub === "Skills" ? "Skills you pick up as you cook." : "Sorted by what you already have.");
-    h += "<div class='seg'>" + ["Recipes", "Skills"].map(function (t) { return "<button data-s='" + t + "' class='" + (exploreSub === t ? "on" : "") + "'>" + t + "</button>"; }).join("") + "</div>";
-    if (exploreSub === "Recipes") {
-      if (exploreFilter === "All" && !exploreQ) {
+  var pickBase = null, pickMain = null, pickSauce = null;
+  function mini(r, sel, key) { return "<div class='mini" + (sel === r.id ? " on" : "") + "' data-k='" + key + "' data-id='" + r.id + "'>" + pic(r) + "<span>" + esc(r.name) + "</span></div>"; }
+  function renderCook() {
+    var el = $("#cook"), rc = readyCount();
+    var h = header("", "What shall we cook?", cookSub === "Ideas" ? (rc ? rc + " ready from your pantry." : "Add to your pantry to see what's ready.") : cookSub === "Build" ? "Pick a base, a main and a sauce." : "Skills you pick up as you cook.");
+    h += "<div class='seg'>" + ["Ideas", "Build", "Skills"].map(function (t) { return "<button data-s='" + t + "' class='" + (cookSub === t ? "on" : "") + "'>" + t + "</button>"; }).join("") + "</div>";
+    var picks = [];
+    if (cookSub === "Ideas") {
+      if (cookFilter === "All" && !cookQ) {
         var best = RECIPES.filter(function (r) { return ["Mains", "Protein", "Snacks"].indexOf(r.track) > -1; }).sort(function (a, b) { return status(a).miss.length - status(b).miss.length; })[0];
         if (best) { var bs = status(best); h += "<div class='hero' data-r='" + best.id + "'><div class='em'>" + best.emoji + "</div>" + (best.photo ? "<img src='" + best.photo + "' alt='' onerror='this.remove()'>" : "") + "<div class='shade'></div><div class='t'><span class='k'>" + (bs.ready ? "Cook this now" : "Closest match") + "</span><div class='n'>" + esc(best.name) + "</div><div class='m'>" + best.time + " min · " + (bs.ready ? "you have everything" : "missing " + bs.miss.length) + "</div></div></div>"; }
       }
-      h += "<input type='search' id='eq' placeholder='Search recipes' value='" + esc(exploreQ) + "'><div class='scroll'>" + TRACKS.map(function (t) { return "<button class='chip" + (exploreFilter === t ? " on" : "") + "' data-f='" + t + "'>" + t + "</button>"; }).join("") + "</div><div style='height:12px'></div>";
+      h += "<input type='search' id='eq' placeholder='Search recipes' value='" + esc(cookQ) + "'><div class='chips' style='margin:10px 0 12px'>" + TRACKS.map(function (t) { return "<button class='chip" + (cookFilter === t ? " on" : "") + "' data-f='" + t + "'>" + t + "</button>"; }).join("") + "</div>";
       var list = RECIPES.filter(function (r) {
-        if (exploreFilter === "Can make" && !status(r).ready) return false;
-        if (exploreFilter !== "All" && exploreFilter !== "Can make" && r.track !== exploreFilter) return false;
-        var q = exploreQ.toLowerCase();
+        if (cookFilter === "Can make" && !status(r).ready) return false;
+        if (cookFilter !== "All" && cookFilter !== "Can make" && r.track !== cookFilter) return false;
+        var q = cookQ.toLowerCase();
         return !q || (r.name + " " + r.track + " " + r.ing.map(function (i) { return i[0]; }).join(" ")).toLowerCase().indexOf(q) > -1;
       }).sort(function (a, b) { return status(a).miss.length - status(b).miss.length; });
       h += list.length ? list.map(card).join("") : "<div class='soon'>Nothing here yet. Add more to your pantry or pick another filter.</div>";
+    } else if (cookSub === "Build") {
+      var bases = RECIPES.filter(function (r) { return r.track === "Base"; });
+      var mains = RECIPES.filter(function (r) { return ["Mains", "Protein", "Snacks"].indexOf(r.track) > -1; });
+      var sauces = RECIPES.filter(function (r) { return r.track === "Sauces"; });
+      h += "<div class='chips'>" + COMBOS.map(function (c, k) { return "<button class='chip' data-c='" + k + "'>" + c.map(function (x) { return byId[x].name; }).join(" + ") + "</button>"; }).join("") + "</div>";
+      h += "<h2><span class='stepnum'>1</span>Base</h2><div class='pick'>" + bases.map(function (r) { return mini(r, pickBase, "b"); }).join("") + "</div>";
+      h += "<h2><span class='stepnum'>2</span>Main</h2><div class='pick'>" + mains.map(function (r) { return mini(r, pickMain, "m"); }).join("") + "</div>";
+      h += "<h2><span class='stepnum'>3</span>Sauce</h2><div class='pick'>" + sauces.map(function (r) { return mini(r, pickSauce, "s"); }).join("") + "</div>";
+      picks = [pickBase, pickMain, pickSauce].filter(Boolean);
     } else {
-      Object.keys(SKILLS).forEach(function (k) { var n = skillCount[k] || 0, lvl = Math.min(5, n); h += "<div class='skillrow'><b>" + esc(SKILLS[k].name) + "</b><span class='dots'>" + "●".repeat(lvl) + "○".repeat(5 - lvl) + "</span><br><span class='sub'>" + esc(SKILLS[k].what) + "</span></div>"; });
+      Object.keys(SKILLS).forEach(function (k) { var n = skillCount[k] || 0, lvl = Math.min(5, n); h += "<div class='skillrow'><span class='dots'>" + "●".repeat(lvl) + "○".repeat(5 - lvl) + "</span><b>" + esc(SKILLS[k].name) + "</b><br><span class='sub'>" + esc(SKILLS[k].what) + "</span></div>"; });
     }
     el.innerHTML = h;
-    $$(".seg button", el).forEach(function (b) { b.onclick = function () { exploreSub = b.dataset.s; render(); }; });
-    var eq = $("#eq", el); if (eq) eq.oninput = function () { exploreQ = eq.value; var p = eq.selectionStart; render(); var n = $("#eq"); n.focus(); n.setSelectionRange(p, p); };
-    $$("[data-f]", el).forEach(function (c) { c.onclick = function () { exploreFilter = c.dataset.f; render(); }; });
+    $$(".seg button", el).forEach(function (b) { b.onclick = function () { cookSub = b.dataset.s; render(); window.scrollTo(0, 0); }; });
+    var eq = $("#eq", el); if (eq) eq.oninput = function () { cookQ = eq.value; var p = eq.selectionStart; render(); var n = $("#eq"); n.focus(); n.setSelectionRange(p, p); };
+    $$("[data-f]", el).forEach(function (c) { c.onclick = function () { cookFilter = c.dataset.f; render(); }; });
+    $$("[data-c]", el).forEach(function (c) {
+      c.onclick = function () {
+        pickBase = pickMain = pickSauce = null;
+        COMBOS[+c.dataset.c].forEach(function (id) { var t = byId[id].track; if (t === "Base") pickBase = id; else if (t === "Sauces") pickSauce = id; else pickMain = id; });
+        render();
+      };
+    });
+    $$(".mini", el).forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.id, k = b.dataset.k, y = window.scrollY;
+        if (k === "b") pickBase = pickBase === id ? null : id;
+        if (k === "m") pickMain = pickMain === id ? null : id;
+        if (k === "s") pickSauce = pickSauce === id ? null : id;
+        render(); window.scrollTo(0, y);
+      };
+    });
     bindCards(el);
-    setCta(null);
+    if (picks.length) setCta("<button class='btn'>Add to my list <span class='l'>· " + picks.length + (picks.length === 1 ? " dish" : " dishes") + "</span></button>", function () { picks.forEach(function (id) { addPrep(id, byId[id].base); }); toast("Added to your list"); show("prep"); });
+    else setCta(null);
   }
 
   // ---------- RECIPE SHEET ----------
@@ -229,48 +255,11 @@
   }
   function addPrep(id, sv) { var f = prep.filter(function (p) { return p.id === id; })[0]; if (f) f.servings = sv; else prep.push({ id: id, servings: sv }); save("vn_prep", prep); }
 
-  // ---------- BUILD ----------
-  var pickBase = null, pickMain = null, pickSauce = null;
-  function mini(r, sel, key) { return "<div class='mini" + (sel === r.id ? " on" : "") + "' data-k='" + key + "' data-id='" + r.id + "'>" + pic(r) + "<span>" + esc(r.name) + "</span></div>"; }
-  function renderCreate() {
-    var el = $("#create");
-    var bases = RECIPES.filter(function (r) { return r.track === "Base"; });
-    var mains = RECIPES.filter(function (r) { return ["Mains", "Protein", "Snacks"].indexOf(r.track) > -1; });
-    var sauces = RECIPES.filter(function (r) { return r.track === "Sauces"; });
-    var h = header("Step 3", "Build a<br>meal", "Pick one from each step.");
-    h += "<div class='scroll'>" + COMBOS.map(function (c, k) { return "<button class='chip' data-c='" + k + "'>" + c.map(function (x) { return byId[x].name; }).join(" + ") + "</button>"; }).join("") + "</div>";
-    h += "<h2><span class='stepnum'>1</span>Base</h2><div class='scroll'>" + bases.map(function (r) { return mini(r, pickBase, "b"); }).join("") + "</div>";
-    h += "<h2><span class='stepnum'>2</span>Main</h2><div class='scroll'>" + mains.map(function (r) { return mini(r, pickMain, "m"); }).join("") + "</div>";
-    h += "<h2><span class='stepnum'>3</span>Sauce</h2><div class='scroll'>" + sauces.map(function (r) { return mini(r, pickSauce, "s"); }).join("") + "</div>";
-    var picks = [pickBase, pickMain, pickSauce].filter(Boolean);
-    if (picks.length) { h += "<h2>Your meal</h2>" + picks.map(function (id) { return card(byId[id]); }).join(""); }
-    el.innerHTML = h;
-    $$("[data-c]", el).forEach(function (c) {
-      c.onclick = function () {
-        pickBase = pickMain = pickSauce = null;
-        COMBOS[+c.dataset.c].forEach(function (id) { var t = byId[id].track; if (t === "Base") pickBase = id; else if (t === "Sauces") pickSauce = id; else pickMain = id; });
-        render();
-      };
-    });
-    $$(".mini", el).forEach(function (b) {
-      b.onclick = function () {
-        var id = b.dataset.id, k = b.dataset.k;
-        if (k === "b") pickBase = pickBase === id ? null : id;
-        if (k === "m") pickMain = pickMain === id ? null : id;
-        if (k === "s") pickSauce = pickSauce === id ? null : id;
-        render();
-      };
-    });
-    bindCards(el);
-    if (picks.length) setCta("<button class='btn'>Add to my list <span class='l'>· " + picks.length + (picks.length === 1 ? " dish" : " dishes") + "</span></button>", function () { picks.forEach(function (id) { addPrep(id, byId[id].base); }); toast("Added to your list"); show("prep"); });
-    else setCta(null);
-  }
-
   // ---------- LIST ----------
   function renderPrep() {
     var el = $("#prep");
-    var h = header("Step 4", "Your<br>list", "What to cook and what to pick up.");
-    if (!prep.length) { el.innerHTML = h + "<div class='soon'>Nothing yet. Open a recipe and tap “Add to list”, or build a meal.</div>"; setCta(null); return; }
+    var h = header("", "Your list", "What to cook and what to pick up.");
+    if (!prep.length) { el.innerHTML = h + "<div class='soon'>Nothing yet. Open a recipe and tap “Add to list”.</div>"; setCta(null); return; }
     h += "<h2>Cooking</h2>";
     prep.forEach(function (p) { var r = byId[p.id]; h += "<div class='card' data-r='" + r.id + "' data-sv='" + p.servings + "'>" + pic(r) + "<div class='meta'><b>" + esc(r.name) + "</b><div class='row'>" + p.servings + " servings · " + r.time + " min</div>" + statusLine(r) + "</div><button class='chip' data-rm='" + r.id + "' aria-label='Remove'>✕</button></div>"; });
     var need = {};
@@ -287,28 +276,28 @@
     setCta(null);
   }
 
-  // ---------- CHEF ----------
+  // ---------- CHEF (its own tab) ----------
   var chat = [];
   var STARTERS = ["What should I buy first?", "What can I swap for tahini?", "Why is my tahini sauce clumpy?", "Plan dinner from my pantry"];
-  function chefSheet() {
-    var h = "<h3>Chef ✦</h3><p class='sub'>Knows your pantry and the classic techniques.</p><div id='msgs'></div>";
-    h += "<div class='chips' id='starters' style='margin-top:10px'>" + STARTERS.map(function (s) { return "<button class='chip'>" + esc(s) + "</button>"; }).join("") + "</div>";
-    h += "<div class='chatbar'><input type='text' id='ci' placeholder='Ask the chef'><button id='cs'>↑</button></div>";
-    sheet(h, function (s) {
-      function draw() { $("#msgs", s).innerHTML = chat.map(function (m) { return "<div class='msg " + (m.role === "user" ? "u" : "a") + "'>" + esc(m.content) + "</div>"; }).join(""); $("#starters", s).classList.toggle("hide", chat.length > 0); }
-      function send(t) {
-        t = (t || "").trim(); if (!t) return;
-        chat.push({ role: "user", content: t }); $("#ci", s).value = ""; chat.push({ role: "assistant", content: "…" }); draw();
-        fetch("/api/chef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(0, -1), pantry: Array.from(pantry) }) })
-          .then(function (r) { return r.json(); })
-          .then(function (d) { chat[chat.length - 1].content = d.error === "no_key" ? "The chef is not switched on yet. The Anthropic API key still needs to be added in Netlify." : (d.reply || "Sorry, I could not answer that. Try again."); draw(); })
-          .catch(function () { chat[chat.length - 1].content = "I can't reach the chef right now. Check your connection and try again."; draw(); });
-      }
-      $("#cs", s).onclick = function () { send($("#ci", s).value); };
-      $("#ci", s).onkeydown = function (e) { if (e.key === "Enter") send(e.target.value); };
-      $$("#starters .chip", s).forEach(function (c) { c.onclick = function () { send(c.textContent); }; });
-      draw();
-    });
+  function renderChef() {
+    var el = $("#chef");
+    var h = header("", "Ask the chef", pantry.size ? "Knows your " + pantry.size + " pantry items." : "Knows the classic techniques.");
+    h += "<div id='msgs'></div><div class='chips' id='starters'>" + STARTERS.map(function (t) { return "<button class='chip'>" + esc(t) + "</button>"; }).join("") + "</div>";
+    h += "<div class='chatbar'><input type='text' id='ci' placeholder='Ask anything about cooking'><button id='cs' aria-label='Send'>↑</button></div>";
+    el.innerHTML = h; setCta(null);
+    function draw() { $("#msgs", el).innerHTML = chat.map(function (m) { return "<div class='msg " + (m.role === "user" ? "u" : "a") + "'>" + esc(m.content) + "</div>"; }).join(""); $("#starters", el).classList.toggle("hide", chat.length > 0); window.scrollTo(0, document.body.scrollHeight); }
+    function send(t) {
+      t = (t || "").trim(); if (!t) return;
+      chat.push({ role: "user", content: t }); $("#ci", el).value = ""; chat.push({ role: "assistant", content: "…" }); draw();
+      fetch("/api/chef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(0, -1), pantry: Array.from(pantry) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { chat[chat.length - 1].content = d.error === "no_key" ? "The chef is not switched on yet. The Anthropic API key still needs to be added in Netlify." : (d.reply || "Sorry, I could not answer that. Try again."); draw(); })
+        .catch(function () { chat[chat.length - 1].content = "I can't reach the chef right now. Check your connection and try again."; draw(); });
+    }
+    $("#cs", el).onclick = function () { send($("#ci", el).value); };
+    $("#ci", el).onkeydown = function (e) { if (e.key === "Enter") send(e.target.value); };
+    $$("#starters .chip", el).forEach(function (c) { c.onclick = function () { send(c.textContent); }; });
+    draw(); window.scrollTo(0, 0);
   }
 
   show("pantry");
