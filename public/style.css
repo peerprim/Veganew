@@ -159,3 +159,8 @@ nav .badge{position:absolute;top:2px;right:calc(50% - 20px)}
 nav .chefnav svg{fill:currentColor}
 .chip.yt{text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
 .chips[style*=wrap]{display:flex;gap:8px}
+.buyrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.buyrow:last-child{border:0}.buyrow input{width:22px;height:22px;margin-top:2px;accent-color:var(--pri);flex:none}
+.buyrow .amt{color:var(--pri);font-weight:800}.buyrow.done{opacity:.45}.buyrow.done b{text-decoration:line-through}
+.cookcard{background:var(--surface);border-radius:18px;padding:12px;margin-bottom:8px}
+.cookbtns{display:flex;gap:8px;margin:10px 0 0 38px}
