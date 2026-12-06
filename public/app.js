@@ -86,7 +86,7 @@
   function show(t) {
     tab = t;
     $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
-    ["pantry", "cook", "chef", "prep"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
+    ["pantry", "cook", "chef", "plan", "prep"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
     render(); window.scrollTo(0, 0);
   }
   $$("#nav button").forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
@@ -95,6 +95,7 @@
     if (tab === "pantry") renderPantry();
     if (tab === "cook") renderCook();
     if (tab === "chef") renderChef();
+    if (tab === "plan") renderPlan();
     if (tab === "prep") renderPrep();
     var n = prep.length, bd = $("#prepbadge"); bd.textContent = n; bd.classList.toggle("hide", !n);
   }
@@ -290,26 +291,146 @@
 
   // ---------- CHEF (its own tab) ----------
   var chat = [];
-  var STARTERS = ["What should I buy first?", "What can I swap for tahini?", "Why is my tahini sauce clumpy?", "Plan dinner from my pantry"];
+  var STARTERS = ["What should I buy first?", "What can I swap for tahini?", "Quick dinner from my pantry", "What do I need vitamin-wise?"];
+  // Offline chef: answers from the app's own data when the AI is not reachable
+  function localChef(q) {
+    var t = q.toLowerCase(), out;
+    var names = Object.keys(CATS).reduce(function (x, c) { return x.concat(CATS[c]); }, []);
+    var sw = Object.keys(SUBS).filter(function (n) { return t.indexOf(n.toLowerCase()) > -1; })[0];
+    if (sw && /swap|instead|replace|substitut|without|out of/.test(t)) return "Instead of " + sw + ": " + SUBS[sw].map(function (s) { return s.name + " (" + s.note + ")"; }).join(" Or ");
+    if (/vitamin|b12|iron|calcium|protein|omega|zinc|nutri/.test(t)) return "Open the Plan tab. It checks your week for iron, protein, calcium, zinc, omega-3, vitamin C, A and folate, and can fill the gaps for you. B12 needs a supplement or fortified foods on a vegan diet, and in the dark months vitamin D too.";
+    if (/buy|start|first|beginner|basics/.test(t)) return "Start with the basics: rice, onion, garlic, olive oil, salt and a tin of chickpeas. Then add lentils, tinned tomatoes, oats, soy sauce and nutritional yeast. That cooks a lot of meals for little money.";
+    if (/dinner|lunch|cook|make|eat|hungry|pantry|have/.test(t)) {
+      var ready = RECIPES.filter(function (r) { return status(r).ready; });
+      if (ready.length) { var pick = ready.slice().sort(function () { return Math.random() - .5; }).slice(0, 3); return "You can cook these right now: " + pick.map(function (r) { return r.emoji + " " + r.name + " (" + r.time + " min)"; }).join(", ") + ". Open Cook to see the steps."; }
+      var near = RECIPES.map(function (r) { return { r: r, m: status(r).miss.length }; }).sort(function (x, y) { return x.m - y.m; }).slice(0, 3);
+      return "Nothing is fully ready yet. Closest: " + near.map(function (x) { return x.r.name + " (missing " + x.m + ")"; }).join(", ") + ". Add what you have in Pantry.";
+    }
+    var hit = names.filter(function (n) { return t.indexOf(n.toLowerCase()) > -1; })[0];
+    if (hit) { var uses = RECIPES.filter(function (r) { return r.ing.some(function (i) { return i[0] === hit; }); }).slice(0, 4); return hit + " goes into: " + uses.map(function (r) { return r.name; }).join(", ") + ". Tap the ⓘ on it in Pantry for tips and swaps."; }
+    return "I can help with swaps, what to cook from your pantry, what to buy first and vitamins. Try one of those.";
+  }
   function renderChef() {
     var el = $("#chef");
     var h = header("", "Ask the chef", pantry.size ? "Knows your " + pantry.size + " pantry items." : "Knows the classic techniques.");
-    h += "<div id='msgs'></div><div class='chips' id='starters'>" + STARTERS.map(function (t) { return "<button class='chip'>" + esc(t) + "</button>"; }).join("") + "</div>";
-    h += "<div class='chatbar'><input type='text' id='ci' placeholder='Ask anything about cooking'><button id='cs' aria-label='Send'>↑</button></div>";
+    h += "<div class='chatwrap'><div id='msgs'></div><div class='chips' id='starters'>" + STARTERS.map(function (t) { return "<button class='chip'>" + esc(t) + "</button>"; }).join("") + "</div>";
+    h += "<div class='chatbar'><input type='text' id='ci' placeholder='Ask anything about cooking'><button id='cs' aria-label='Send'>↑</button></div></div>";
     el.innerHTML = h; setCta(null);
-    function draw() { $("#msgs", el).innerHTML = chat.map(function (m) { return "<div class='msg " + (m.role === "user" ? "u" : "a") + "'>" + esc(m.content) + "</div>"; }).join(""); $("#starters", el).classList.toggle("hide", chat.length > 0); window.scrollTo(0, document.body.scrollHeight); }
+    function draw() { var m = $("#msgs", el); m.innerHTML = chat.map(function (x) { return "<div class='msg " + (x.role === "user" ? "u" : "a") + "'>" + esc(x.content) + "</div>"; }).join(""); $("#starters", el).classList.toggle("hide", chat.length > 0); m.scrollTop = m.scrollHeight; }
     function send(t) {
       t = (t || "").trim(); if (!t) return;
       chat.push({ role: "user", content: t }); $("#ci", el).value = ""; chat.push({ role: "assistant", content: "…" }); draw();
-      fetch("/api/chef", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(0, -1), pantry: Array.from(pantry) }) })
+      var fin = function (txt) { chat[chat.length - 1].content = txt; draw(); };
+      var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
+      fetch("/api/chef", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: chat.slice(0, -1), pantry: Array.from(pantry) }) })
         .then(function (r) { return r.json(); })
-        .then(function (d) { chat[chat.length - 1].content = d.error === "no_key" ? "The chef is not switched on yet. The Anthropic API key still needs to be added in Netlify." : (d.reply || "Sorry, I could not answer that. Try again."); draw(); })
-        .catch(function () { chat[chat.length - 1].content = "I can't reach the chef right now. Check your connection and try again."; draw(); });
+        .then(function (d) { clearTimeout(to); fin(d.reply || localChef(t)); })
+        .catch(function () { clearTimeout(to); fin(localChef(t)); });
     }
     $("#cs", el).onclick = function () { send($("#ci", el).value); };
     $("#ci", el).onkeydown = function (e) { if (e.key === "Enter") send(e.target.value); };
     $$("#starters .chip", el).forEach(function (c) { c.onclick = function () { send(c.textContent); }; });
-    draw(); window.scrollTo(0, 0);
+    draw();
+  }
+
+  // ---------- PLAN (week / month + vitamin check) ----------
+  var NUT = {
+    "Iron": { t: 5, src: ["Red lentils", "Green/brown lentils", "Chickpeas", "Kidney beans", "Black beans", "White beans", "Tofu", "Tempeh", "Spinach", "Kale", "Quinoa", "Oats", "Cashews", "Sesame seeds", "Tahini", "Peas", "Edamame"], tip: "Pair with lemon or peppers: vitamin C helps you absorb iron." },
+    "Protein": { t: 7, src: ["Red lentils", "Green/brown lentils", "Chickpeas", "Kidney beans", "Black beans", "White beans", "Tofu", "Tempeh", "Edamame", "Peas", "Quinoa", "Peanut butter"], tip: "Beans, lentils, tofu or tempeh once a day covers it." },
+    "Calcium": { t: 5, src: ["Tofu", "Kale", "Broccoli", "Tahini", "Almonds", "Sesame seeds", "White beans", "Plant milk"], tip: "Pick calcium-set tofu and fortified plant milk." },
+    "Zinc": { t: 4, src: ["Chickpeas", "Red lentils", "Green/brown lentils", "Cashews", "Sesame seeds", "Tahini", "Sunflower seeds", "Tempeh", "Peas", "Oats"], tip: "Soaking beans and sourdough bread help absorption." },
+    "Omega-3": { t: 3, src: ["Walnuts", "Edamame"], tip: "A handful of walnuts a day. Add flax or chia if you can." },
+    "Vitamin C": { t: 5, src: ["Lemon", "Bell pepper", "Broccoli", "Berries", "Tinned tomatoes", "Kale", "Cauliflower", "Potatoes", "Peas"], tip: "Add fresh veg or a squeeze of lemon at the end." },
+    "Vitamin A": { t: 4, src: ["Carrots", "Sweet potato", "Spinach", "Kale", "Bell pepper"], tip: "Orange and dark green veg." },
+    "Folate": { t: 5, src: ["Red lentils", "Green/brown lentils", "Chickpeas", "Black beans", "Spinach", "Kale", "Broccoli", "Avocado", "Edamame", "Peas"], tip: "Leafy greens and legumes." }
+  };
+  var SUPP = [
+    { id: "b12", n: "Vitamin B12", d: "Not found in plants. Take a supplement (or eat fortified foods daily). The one non-negotiable." },
+    { id: "d", n: "Vitamin D", d: "Little sun in the dark months. Consider a vegan D3 or D2 supplement October to March." },
+    { id: "iodine", n: "Iodine", d: "Use iodised salt, or a small supplement if you avoid salt." }
+  ];
+  var planStore = load("vn_plan", {}), suppOn = load("vn_supp", {}), pview = "week", pweek = 0;
+  var DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  function ymd(d) { var m = d.getMonth() + 1, x = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (x < 10 ? "0" : "") + x; }
+  function weekStart(off) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + off * 7); return d; }
+  function weekDays(off) { var s = weekStart(off), out = []; for (var i = 0; i < 7; i++) { var d = new Date(s); d.setDate(s.getDate() + i); out.push(d); } return out; }
+  var nutOfCache = {};
+  function nutOf(r) {
+    if (nutOfCache[r.id]) return nutOfCache[r.id];
+    var set = {}; r.ing.forEach(function (i) { Object.keys(NUT).forEach(function (k) { if (NUT[k].src.indexOf(i[0]) > -1) set[k] = 1; }); });
+    return (nutOfCache[r.id] = Object.keys(set));
+  }
+  function coverage(days) {
+    var cnt = {}; Object.keys(NUT).forEach(function (k) { cnt[k] = 0; });
+    days.forEach(function (d) { var s = {}; (planStore[ymd(d)] || []).forEach(function (id) { if (byId[id]) nutOf(byId[id]).forEach(function (k) { s[k] = 1; }); }); Object.keys(s).forEach(function (k) { cnt[k]++; }); });
+    return cnt;
+  }
+  function addToPlan(key, id) { (planStore[key] = planStore[key] || []).push(id); save("vn_plan", planStore); }
+  function gapScore(r, gaps) { return nutOf(r).filter(function (k) { return gaps.indexOf(k) > -1; }).length; }
+  function autoFill(days) {
+    var used = {}; days.forEach(function (d) { (planStore[ymd(d)] || []).forEach(function (id) { used[id] = 1; }); });
+    var meals = RECIPES.filter(function (r) { return /Mains|Protein|One-pot|Base/.test(r.track) && r.id; });
+    days.forEach(function (d) {
+      var k = ymd(d); if ((planStore[k] || []).length) return;
+      var cov = coverage(days), gaps = Object.keys(NUT).filter(function (n) { return cov[n] < NUT[n].t; });
+      var best = null, bs = -1;
+      meals.forEach(function (r) { if (used[r.id]) return; var sc = gapScore(r, gaps) * 3 + (status(r).ready ? 2 : 0) + Math.random(); if (sc > bs) { bs = sc; best = r; } });
+      if (best) { used[best.id] = 1; addToPlan(k, best.id); }
+    });
+  }
+  function renderPlan() {
+    var el = $("#plan"), days = weekDays(pweek), cov = coverage(days), today = ymd(new Date());
+    var h = header("", "Your plan", "Plan meals and we check your vitamins.");
+    h += "<div class='seg'><button data-v='week' class='" + (pview === "week" ? "on" : "") + "'>Week</button><button data-v='month' class='" + (pview === "month" ? "on" : "") + "'>Month</button></div>";
+    if (pview === "month") {
+      h += "<div class='card' style='display:block'><b>Next 4 weeks</b><p class='sub'>Tap a week to plan it.</p></div>";
+      for (var w = 0; w < 4; w++) {
+        var wd = weekDays(w), c = coverage(wd), met = Object.keys(NUT).filter(function (n) { return c[n] >= NUT[n].t; }).length, meals = wd.reduce(function (s, d) { return s + (planStore[ymd(d)] || []).length; }, 0), pct = Math.round(met / Object.keys(NUT).length * 100);
+        h += "<div class='wk' data-w='" + w + "'><div><b>" + (w === 0 ? "This week" : w === 1 ? "Next week" : "In " + w + " weeks") + "</b><div class='sub'>" + wd[0].getDate() + "/" + (wd[0].getMonth() + 1) + " to " + wd[6].getDate() + "/" + (wd[6].getMonth() + 1) + " · " + meals + " meals</div></div><div class='ring'><i style='width:" + pct + "%'></i></div><span class='pct'>" + pct + "%</span></div>";
+      }
+    } else {
+      h += "<div class='wknav'><button id='pwm' aria-label='Previous week'>‹</button><b>" + (pweek === 0 ? "This week" : pweek === 1 ? "Next week" : pweek === -1 ? "Last week" : days[0].getDate() + "/" + (days[0].getMonth() + 1)) + "</b><button id='pwp' aria-label='Next week'>›</button></div>";
+      days.forEach(function (d, i) {
+        var k = ymd(d), ids = planStore[k] || [];
+        h += "<div class='day" + (k === today ? " today" : "") + "'><div class='dh'><b>" + DOW[i] + "</b><span>" + d.getDate() + "</span><button class='chip' data-add='" + k + "'>+ Add</button></div>";
+        ids.forEach(function (id, j) { var r = byId[id]; if (r) h += "<div class='pm'><span>" + r.emoji + " " + esc(r.name) + "</span><button data-rm='" + k + "|" + j + "' aria-label='Remove'>✕</button></div>"; });
+        h += "</div>";
+      });
+      h += "<button class='btn lime' id='autofill' style='width:100%;margin:12px 0'>Fill my week for me</button>";
+      h += "<h2>Vitamin check</h2><div class='nutbox'>";
+      var gaps = [];
+      Object.keys(NUT).forEach(function (n) {
+        var c = cov[n], t = NUT[n].t, ok = c >= t; if (!ok) gaps.push(n);
+        h += "<div class='nut'><div class='nl'><b>" + n + "</b><span class='" + (ok ? "ok" : "miss") + "'>" + (ok ? "✓ covered" : c + "/" + t + " days") + "</span></div><div class='ring'><i style='width:" + Math.min(100, Math.round(c / t * 100)) + "%'></i></div>" + (ok ? "" : "<div class='sub'>" + NUT[n].tip + "</div>") + "</div>";
+      });
+      h += "</div>";
+      if (gaps.length) {
+        var sug = RECIPES.map(function (r) { return { r: r, s: gapScore(r, gaps) }; }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s || (status(b.r).ready ? 1 : 0) - (status(a.r).ready ? 1 : 0); }).slice(0, 4);
+        h += "<h2>To fix the gaps (" + gaps.join(", ") + ")</h2>";
+        sug.forEach(function (x) { h += "<div class='card' data-r='" + x.r.id + "'>" + pic(x.r) + "<div class='meta'><b>" + esc(x.r.name) + "</b><div class='row'>Covers " + nutOf(x.r).filter(function (k) { return gaps.indexOf(k) > -1; }).join(", ") + "</div></div><button class='chip' data-fix='" + x.r.id + "'>+ Add</button></div>"; });
+      }
+      h += "<h2>Always check</h2>";
+      SUPP.forEach(function (s) { h += "<label class='supp'><input type='checkbox' data-s='" + s.id + "'" + (suppOn[s.id] ? " checked" : "") + "><span><b>" + s.n + "</b><span class='sub'>" + s.d + "</span></span></label>"; });
+      h += "<p class='sub' style='margin-top:10px'>General guide, not medical advice.</p>";
+    }
+    el.innerHTML = h; setCta(null);
+    $$(".seg button", el).forEach(function (b) { b.onclick = function () { pview = b.dataset.v; renderPlan(); }; });
+    $$(".wk", el).forEach(function (b) { b.onclick = function () { pweek = +b.dataset.w; pview = "week"; renderPlan(); window.scrollTo(0, 0); }; });
+    var pm = $("#pwm", el); if (pm) pm.onclick = function () { pweek--; renderPlan(); };
+    var pp = $("#pwp", el); if (pp) pp.onclick = function () { pweek++; renderPlan(); };
+    var af = $("#autofill", el); if (af) af.onclick = function () { autoFill(days); renderPlan(); toast("Week filled"); };
+    $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { var p = b.dataset.rm.split("|"); planStore[p[0]].splice(+p[1], 1); save("vn_plan", planStore); renderPlan(); }; });
+    $$("[data-add]", el).forEach(function (b) { b.onclick = function () { pickMeal(b.dataset.add); }; });
+    $$("[data-fix]", el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var d = days.slice().sort(function (x, y) { return (planStore[ymd(x)] || []).length - (planStore[ymd(y)] || []).length; })[0]; addToPlan(ymd(d), b.dataset.fix); renderPlan(); toast("Added to " + DOW[days.indexOf(d)]); }; });
+    $$(".card[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r, byId[c.dataset.r].base); }; });
+    $$("[data-s]", el).forEach(function (b) { b.onchange = function () { suppOn[b.dataset.s] = b.checked; save("vn_supp", suppOn); }; });
+  }
+  function pickMeal(key) {
+    var list = RECIPES.slice().sort(function (a, b) { return (status(b).ready ? 1 : 0) - (status(a).ready ? 1 : 0); });
+    sheet("<h2 style='margin-top:6px'>Add a meal</h2><input type='search' id='pmq' placeholder='Search recipes'><div id='pml'></div><div style='height:30px'></div>", function (s) {
+      function draw(q) { $("#pml", s).innerHTML = list.filter(function (r) { return !q || r.name.toLowerCase().indexOf(q) > -1; }).slice(0, 40).map(function (r) { return "<div class='card' data-p='" + r.id + "'>" + pic(r) + "<div class='meta'><b>" + esc(r.name) + "</b>" + statusLine(r) + "</div></div>"; }).join(""); $$("[data-p]", s).forEach(function (c) { c.onclick = function () { addToPlan(key, c.dataset.p); closeSheet(); renderPlan(); }; }); }
+      $("#pmq", s).oninput = function (e) { draw(e.target.value.toLowerCase()); }; draw("");
+    });
   }
 
   show("pantry");

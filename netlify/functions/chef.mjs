@@ -20,7 +20,7 @@ export default async (req) => {
 
   const model = process.env.CHEF_MODEL || "claude-sonnet-5-5";
   const system = SYSTEM + "\n\nThe person's pantry right now: " + (pantry.length ? pantry.join(", ") : "empty") + ".";
-  const call = (tools) => fetch("https://api.anthropic.com/v1/messages", {
+  const call = (tools) => fetch((process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "") + "/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model, max_tokens: 700, system, messages, ...(tools ? { tools } : {}) })

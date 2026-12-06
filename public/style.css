@@ -124,3 +124,31 @@ nav .badge{position:absolute;top:2px;right:calc(50% - 20px)}
 .chatbar{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:528px;margin:auto;display:flex;gap:8px;z-index:15}
 .chatbar input{box-shadow:var(--shadow)}
 .chatbar button{flex:none;width:48px;height:48px;border-radius:50%;background:var(--pri);color:var(--onpri);font-size:20px;font-weight:800;box-shadow:var(--shadow)}
+
+/* chat: contained window */
+.chatwrap{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:300px;background:var(--surface);border-radius:24px;padding:12px;gap:8px;box-shadow:var(--shadow)}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.chatbar{position:static;max-width:none;margin:0;left:auto;right:auto;bottom:auto}
+.chatbar input{box-shadow:none;background:var(--bg)}
+.chatbar button{box-shadow:none}
+/* plan */
+.seg{display:flex;background:var(--surface2);border-radius:99px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:99px;font-weight:800;color:var(--mute)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.wknav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.wknav button{width:38px;height:38px;border-radius:50%;background:var(--surface);font-size:22px;box-shadow:var(--shadow)}
+.day{background:var(--surface);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.day.today{outline:2px solid var(--pri)}
+.dh{display:flex;align-items:center;gap:8px}.dh b{width:36px}.dh span{flex:1;color:var(--mute)}
+.pm{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);margin-top:6px}
+.pm button{color:var(--mute);padding:4px 8px}
+.ring{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;flex:1}
+.ring i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.nutbox{background:var(--surface);border-radius:20px;padding:6px 14px}
+.nut{padding:10px 0;border-bottom:1px solid var(--line)}.nut:last-child{border:0}
+.nl{display:flex;justify-content:space-between;margin-bottom:6px}
+.wk{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:14px;margin-bottom:8px}
+.wk>div:first-child{flex:none;width:120px}.pct{font-weight:800;width:40px;text-align:right}
+.supp{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:16px;padding:12px;margin-bottom:8px}
+.supp input{margin-top:4px;width:20px;height:20px;accent-color:var(--pri)}
+.supp .sub{display:block}
