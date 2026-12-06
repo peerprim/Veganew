@@ -5,7 +5,7 @@ const CATS = {
   "Veg & fruit": ["Onion","Garlic","Carrots","Cabbage","Kale","Spinach","Beets","Tinned tomatoes","Lemon","Bananas","Apples"],
   "Nuts & seeds": ["Cashews","Walnuts","Sunflower seeds","Tahini","Peanut butter","Almonds","Sesame seeds"],
   "Flavour shelf": ["Salt","Olive oil","Soy sauce","Cumin","Paprika","Curry powder","Chilli","Nutritional yeast"],
-  "Baking & sweet": ["Cocoa powder","Maple / agave","Baking powder"]
+  "Baking & sweet": ["Cocoa powder","Maple / agave","Baking powder","Dry yeast"]
 };
 const CAT_BLURB = {
   "Grains & starch":"A filling, cheap base. Cook it plain and add flavour around it.",
@@ -125,7 +125,7 @@ const COMBOS = [
 ];
 
 // Ingredient icons for the pantry tiles
-const EMOJI = {"Rice":"🍚","Oats":"🌾","Pasta":"🍝","Potatoes":"🥔","Flour":"🌾","Quinoa":"🌱","Noodles":"🍜","Bread":"🍞","Tortillas":"🫓",
+const EMOJI = {"Dry yeast":"🫧","Rice":"🍚","Oats":"🌾","Pasta":"🍝","Potatoes":"🥔","Flour":"🌾","Quinoa":"🌱","Noodles":"🍜","Bread":"🍞","Tortillas":"🫓",
 "Black beans":"🫘","Kidney beans":"🫘","Red lentils":"🟠","Green/brown lentils":"🟤","Chickpeas":"🧆","White beans":"🫘","Tofu":"⬜","Tempeh":"🟫","Edamame":"🫛","Peas":"🟢",
 "Onion":"🧅","Garlic":"🧄","Carrots":"🥕","Cabbage":"🥬","Kale":"🥬","Spinach":"🍃","Beets":"🟣","Tinned tomatoes":"🥫","Lemon":"🍋","Bananas":"🍌","Apples":"🍎",
 "Cashews":"🥜","Walnuts":"🌰","Sunflower seeds":"🌻","Tahini":"🥣","Peanut butter":"🥜","Almonds":"🌰","Sesame seeds":"⚪",
@@ -229,5 +229,13 @@ RECIPES.push(
 {"id": "seed-crackers", "name": "Crunchy seed crackers", "track": "Bake", "time": 40, "base": 6, "emoji": "🥨", "ing": [["Sunflower seeds", 80, "g"], ["Sesame seeds", 40, "g"], ["Oats", 40, "g"], ["Olive oil", 2, "tbsp"], ["Salt", 0.5, "tsp"]], "steps": [["Mix seeds, oats and salt with oil and about 100 ml water. Rest 10 minutes so it turns into a sticky mass.", ["soak-blend"]], ["Press very thin onto a lined tray. Thin means crisp.", null], ["Bake at 170°C for 25 minutes, score into squares, bake 10 more until dry and golden.", ["dry-crisp", "roast-hot"]]], "water": "about 100 ml water"}
 );
 
+
+// ---- Yeast bakes ----
+RECIPES.push(
+{"id": "pillowy-naan", "name": "Pillowy yeast naan", "track": "Bake", "time": 90, "base": 4, "emoji": "🫓", "ing": [["Flour", 300, "g"], ["Dry yeast", 1, "tsp"], ["Olive oil", 2, "tbsp"], ["Garlic", 2, "clove"], ["Salt", 0.5, "tsp"]], "steps": [["Mix flour, yeast and salt. Add oil and warm water, then knead 5 minutes until soft and stretchy.", ["loosen"]], ["Cover and rest in a warm spot for 1 hour until doubled.", null], ["Divide into 4, roll out and cook in a very hot dry pan 1 to 2 minutes per side until puffed and charred. Brush with garlic oil.", ["dry-crisp"]]], "water": "about 170 ml warm water", "hot": 1},
+{"id": "no-knead-bread", "name": "No-knead bread", "track": "Bake", "time": 180, "base": 8, "emoji": "🍞", "ing": [["Flour", 500, "g"], ["Dry yeast", 1, "tsp"], ["Salt", 2, "tsp"]], "steps": [["Stir flour, yeast, salt and water in a bowl until no dry flour is left. It will be sticky. No kneading.", ["loosen"]], ["Cover and leave 2 hours at room temperature, or overnight in the fridge, until bubbly.", null], ["Shape gently, rest 30 minutes. Bake in a hot, covered pot at 230°C for 30 minutes, then uncovered 10 more until deep golden.", ["roast-hot"]]], "water": "about 380 ml water", "hot": 1}
+);
+
+Object.assign(PHOTOS, {"smashed-potatoes": "/img/smashed-potatoes.jpg", "banana-nice-cream": "/img/banana-nice-cream.jpg", "tofu-feta": "/img/tofu-feta.jpg", "tortilla-chips": "/img/tortilla-chips.jpg", "chickpea-smash": "/img/chickpea-smash.jpg", "pb-banana-toast": "/img/pb-banana-toast.jpg", "veggie-cheese-sauce": "/img/veggie-cheese-sauce.jpg", "baked-oats": "/img/baked-oats.jpg", "mug-brownie": "/img/mug-brownie.jpg", "crispy-tofu-bites": "/img/crispy-tofu-bites.jpg", "peanut-noodles": "/img/peanut-noodles.jpg", "apple-nachos": "/img/apple-nachos.jpg", "creamy-tomato-soup": "/img/creamy-tomato-soup.jpg", "potato-kale-soup": "/img/potato-kale-soup.jpg", "carrot-curry-soup": "/img/carrot-curry-soup.jpg", "black-bean-soup": "/img/black-bean-soup.jpg", "minestrone": "/img/minestrone.jpg", "one-pot-chili": "/img/one-pot-chili.jpg", "one-pot-pasta": "/img/one-pot-pasta.jpg", "chickpea-tomato-rice": "/img/chickpea-tomato-rice.jpg", "spinach-dal": "/img/spinach-dal.jpg", "lentil-bolognese": "/img/lentil-bolognese.jpg", "peanut-stew": "/img/peanut-stew.jpg", "noodle-soup": "/img/noodle-soup.jpg", "quick-naan": "/img/quick-naan.jpg", "chapati": "/img/chapati.jpg", "flatbread-pizza": "/img/flatbread-pizza.jpg", "potato-flatbread": "/img/potato-flatbread.jpg", "banana-bread": "/img/banana-bread.jpg", "apple-jam-layer": "/img/apple-jam-layer.jpg", "jammy-oat-bars": "/img/jammy-oat-bars.jpg", "apple-crumble": "/img/apple-crumble.jpg", "pb-oat-cookies": "/img/pb-oat-cookies.jpg", "tahini-cookies": "/img/tahini-cookies.jpg", "black-bean-brownies": "/img/black-bean-brownies.jpg", "seed-crackers": "/img/seed-crackers.jpg"});
 RECIPES.forEach(function (r) { r.photo = PHOTOS[r.id] || null; });
 const STARTER = ["Rice","Onion","Garlic","Olive oil","Salt","Chickpeas"];
