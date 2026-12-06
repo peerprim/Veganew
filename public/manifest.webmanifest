@@ -1,1 +1,1 @@
-{"name":"Veganew","short_name":"Veganew","start_url":"/","display":"standalone","background_color":"#FBF6EE","theme_color":"#FBF6EE","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Veganew","short_name":"Veganew","start_url":"/","display":"standalone","background_color":"#FFF1F3","theme_color":"#FFF1F3","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}

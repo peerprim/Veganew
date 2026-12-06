@@ -12,7 +12,7 @@
   var skillCount = load("vn_skills", {});  // skillId -> times
   var us = load("vn_us", false);           // false = metric
   var theme = load("vn_theme", (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
-  function applyTheme() { document.body.setAttribute("data-theme", theme); var m = $("meta[name=theme-color]"); if (m) m.content = theme === "dark" ? "#14120F" : "#FBF6EE"; }
+  function applyTheme() { document.body.setAttribute("data-theme", theme); var m = $("meta[name=theme-color]"); if (m) m.content = theme === "dark" ? "#1E0A15" : "#FFF1F3"; }
   applyTheme();
   var savePantry = function () { save("vn_pantry", Array.from(pantry)); };
 
