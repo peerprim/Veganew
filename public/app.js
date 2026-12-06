@@ -87,7 +87,7 @@
   function show(t) {
     tab = t; document.body.classList.toggle("chatmode", t === "chef");
     $$("#nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === t); });
-    ["pantry", "cook", "chef", "plan"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
+    ["pantry", "cook", "chef", "plan", "prep"].forEach(function (s) { $("#" + s).classList.toggle("hide", s !== t); });
     render(); window.scrollTo(0, 0);
   }
   $$("#nav button").forEach(function (b) { b.onclick = function () { show(b.dataset.t); }; });
@@ -97,7 +97,8 @@
     if (tab === "cook") renderCook();
     if (tab === "chef") renderChef();
     if (tab === "plan") renderPlan();
-    var n = weekData().buy.filter(function (b) { return !got[b.n]; }).length, bd = $("#planbadge"); bd.textContent = n; bd.classList.toggle("hide", !n);
+    if (tab === "prep") renderPrep();
+    var n = weekData().buy.filter(function (b) { return !got[b.n]; }).length, bd = $("#prepbadge"); bd.textContent = n; bd.classList.toggle("hide", !n);
   }
 
   // ---------- sheets ----------
@@ -290,6 +291,15 @@
       h += "<div class='cr" + (dn ? " done" : "") + "' style='border-left:8px solid " + c[0] + "'><span data-r='" + p.r.id + "' class='crp'>" + pic(p.r) + "</span><div class='crm' data-r='" + p.r.id + "'><b>" + esc(p.r.name) + "</b><span class='sub'>" + (p.manual ? "Cook anytime" : "Cook " + DOW[fd] + (last > fd ? " · feeds " + DOW[fd] + " to " + DOW[last] : "")) + " · " + p.portions + " portions · " + p.r.time + " min</span></div><button class='btn' data-go='" + p.key + "' style='background:" + c[0] + ";color:" + c[1] + "'>" + (dn ? "✓ Again" : "Start") + "</button></div>";
     });
     return h;
+  }
+  function renderPrep() {
+    var el = $("#prep"), wd = weekData(), h = header("", "Shop", "Only what you're missing for your week.");
+    if (!wd.plan.length) h += "<div class='empty'><div class='big'>🗓️</div><b>Nothing planned yet</b><p>Pick meals first, then the list builds itself.</p><button class='btn' id='gop'>Plan my week</button></div>";
+    else { var left = wd.buy.filter(function (b) { return !got[b.n]; }).length; h += "<div class='basket'><b>" + (wd.buy.length ? (wd.buy.length - left) + " of " + wd.buy.length + " in your basket" : "You have everything!") + "</b><div class='ring'><i style='width:" + (wd.buy.length ? Math.round((wd.buy.length - left) / wd.buy.length * 100) : 100) + "%'></i></div></div>" + buyHtml(wd) + "<button class='btn' id='gocook' style='width:100%;margin-top:14px'>" + (left ? "Skip to cooking →" : "Got it all. Go cook →") + "</button>"; }
+    h += "<div style='height:10px'></div>"; el.innerHTML = h; setCta(null);
+    var g1 = $("#gop", el); if (g1) g1.onclick = function () { show("plan"); };
+    var g2 = $("#gocook", el); if (g2) g2.onclick = function () { show("cook"); };
+    bindList(el, wd);
   }
   function bindList(el, wd) {
     $$(".buy", el).forEach(function (b) { b.onclick = function () { var n = b.dataset.got, y = window.scrollY; if (got[n]) delete got[n]; else got[n] = true; save("vn_got", got); render(); window.scrollTo(0, y); }; });
@@ -489,15 +499,14 @@
     });
     h += "<div class='ppr'><span class='sub' style='flex:1'>I eat per day</span><div class='stepper'><button id='ppd' aria-label='Fewer'>−</button><span>" + planPP + "</span><button id='ppu' aria-label='More'>+</button></div></div>";
     h += "<button class='btn" + (np ? " ghost" : "") + "' id='autofill' style='width:100%;margin-bottom:8px'>" + (np ? "Fill empty days" : "Fill my week for me") + "</button>";
-    if (np) { var wd = weekData(); h += "<h2 class='sec' style='margin-top:22px'>🛒 Shopping list</h2>" + buyHtml(wd) + "<button class='btn' id='golist' style='width:100%;margin-top:14px'>Ready? Go cook →</button>"; }
+    if (np) h += "<button class='btn' id='golist' style='width:100%'>Next: shop for it →</button>";
     h += "<details class='supp2'><summary>Always check: B12, D, iodine</summary>";
     SUPP.forEach(function (s2) { h += "<label class='supp'><input type='checkbox' data-s='" + s2.id + "'" + (suppOn[s2.id] ? " checked" : "") + "><span><b>" + s2.n + "</b><span class='sub'>" + s2.d + "</span></span></label>"; });
     h += "<p class='sub'>General guide, not medical advice.</p></details><div style='height:10px'></div>";
     el.innerHTML = h; setCta(null);
     $("#pwm", el).onclick = function () { pweek--; renderPlan(); };
     $("#pwp", el).onclick = function () { pweek++; renderPlan(); };
-    var gl = $("#golist", el); if (gl) gl.onclick = function () { show("cook"); };
-    if (np) bindList(el, wd);
+    var gl = $("#golist", el); if (gl) gl.onclick = function () { show("prep"); };
     $("#autofill", el).onclick = function () { autoFill(days); renderPlan(); toast("Days filled"); };
     var fg = $("#fixgaps", el); if (fg) fg.onclick = function () {
       var used = {}; days.forEach(function (d) { (planStore[ymd(d)] || []).forEach(function (id) { used[id] = 1; }); });
