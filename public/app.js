@@ -241,6 +241,8 @@
     });
     if (r.water) h += "<div class='ingrow'><span class='sub'>Plus " + esc(scaleWater(r.water, sv / r.base)) + "</span><span></span></div>";
     h += "</div>";
+    var vv = vidsFor([r]).slice(0, 4);
+    if (vv.length) h += "<h2>Watch first</h2><div class='chips' style='flex-wrap:wrap'>" + vv.map(ytLink).join("") + "</div>";
     var pr = pairings(r);
     if (pr.length) h += "<h2>Goes well with</h2><div class='pick'>" + pr.map(function (x) { return "<div class='mini' data-go='" + x.id + "'>" + pic(x) + "<span>" + esc(x.name) + "</span></div>"; }).join("") + "</div>";
     h += "<h2>Steps</h2>";
@@ -334,6 +336,20 @@
     draw();
   }
 
+  // ---------- how-to videos (YouTube searches) + batch cooking ----------
+  var VIDS = { "Onion": "how to dice an onion", "Garlic": "how to peel and mince garlic", "Bell pepper": "how to cut a bell pepper", "Sweet potato": "how to peel and cube sweet potato", "Cabbage": "how to cut cabbage", "Broccoli": "how to cut broccoli into florets", "Cauliflower": "how to cut cauliflower", "Zucchini": "how to cut zucchini", "Mushrooms": "how to clean and slice mushrooms", "Avocado": "how to cut an avocado", "Ginger": "how to peel and grate ginger", "Beets": "how to peel and cut beets", "Kale": "how to strip and chop kale", "Carrots": "how to cut carrots", "Tofu": "how to press and cook tofu", "Tempeh": "how to cook tempeh", "Potatoes": "how to cut potatoes", "Rice": "how to cook fluffy rice", "Red lentils": "how to cook red lentils", "Green/brown lentils": "how to cook lentils", "Chickpeas": "how to cook chickpeas", "Quinoa": "how to cook quinoa", "Lemon": "how to juice a lemon", "Corn": "how to cut corn off the cob", "Dry yeast": "how to knead bread dough" };
+  function ytLink(ing) { return "<a class='chip yt' target='_blank' rel='noopener' href='https://www.youtube.com/results?search_query=" + encodeURIComponent(VIDS[ing] + " for beginners") + "'>▶ " + esc(VIDS[ing].replace(/^how to /, "How to ")) + "</a>"; }
+  function vidsFor(rs) { var seen = {}, out = []; rs.forEach(function (r) { r.ing.forEach(function (i) { if (VIDS[i[0]] && !seen[i[0]]) { seen[i[0]] = 1; out.push(i[0]); } }); }); return out; }
+  function batchInfo(r) {
+    var s = r.name + " " + r.track;
+    if (/granola|cookie|brownie|muffin/i.test(s)) return { keep: "keeps 1 to 2 weeks in a tin or jar" };
+    if (/soup|stew|chili|curry|dal|dahl|bolognese|shepherd|pilaf|One-pot|casserole|beans|lentil|rice pot|ragu|pie/i.test(s)) return { keep: "keeps 4 days in the fridge, 3 months in the freezer" };
+    if (/Sauces|hummus|dip|mash|dressing/i.test(s)) return { keep: "keeps 5 days in the fridge" };
+    if (/burger|balls|nugget|falafel|patty/i.test(s)) return { keep: "freeze raw or cooked, 3 months" };
+    return null;
+  }
+  var batchOn = load("vn_batch", {}), planPP = load("vn_pp", 2);
+
   // ---------- PLAN (week / month + vitamin check) ----------
   var NUT = {
     "Iron": { t: 5, src: ["Red lentils", "Green/brown lentils", "Chickpeas", "Kidney beans", "Black beans", "White beans", "Tofu", "Tempeh", "Spinach", "Kale", "Quinoa", "Oats", "Cashews", "Sesame seeds", "Tahini", "Peas", "Edamame"], tip: "Pair with lemon or peppers: vitamin C helps you absorb iron." },
@@ -379,8 +395,37 @@
       if (best) { used[best.id] = 1; addToPlan(k, best.id); }
     });
   }
+
+  function planCook(days) {
+    var count = {}, order = [];
+    days.forEach(function (d) { (planStore[ymd(d)] || []).forEach(function (id) { if (!byId[id]) return; if (!count[id]) { count[id] = 0; order.push(id); } count[id]++; }); });
+    if (!order.length) return { html: "", plan: [] };
+    var plan = order.map(function (id) { var r = byId[id], bi = batchInfo(r), b = !!(bi && batchOn[id]); var portions = b ? Math.max(count[id], 3) * planPP : count[id] * planPP; return { r: r, n: count[id], bi: bi, batch: b, portions: portions }; });
+    var h = "<h2>Cook plan</h2><div class='card' style='display:block'><div style='display:flex;align-items:center;justify-content:space-between'><b>Portions per meal</b><div class='stepper'><button id='ppd' aria-label='Fewer'>−</button><span>" + planPP + "</span><button id='ppu' aria-label='More'>+</button></div></div></div>";
+    h += "<div class='ingbox' style='margin-top:10px'>";
+    plan.forEach(function (p) {
+      h += "<div class='ingrow' style='align-items:flex-start'><span><b>" + esc(p.r.name) + "</b><br><span class='sub'>Cook " + p.portions + " portions · " + p.r.time + " min" + (p.n > 1 ? " · eaten " + p.n + "x" : "") + "</span>" + (p.bi ? "<br><span class='sub'>" + (p.batch ? "Batch on: " + p.bi.keep : "Good to make extra: " + p.bi.keep) + "</span>" : "") + "</span>";
+      h += p.bi ? "<button class='chip" + (p.batch ? " on" : "") + "' data-batch='" + p.r.id + "'>" + (p.batch ? "Batch ✓" : "Batch it") + "</button>" : "<button class='chip' data-open='" + p.r.id + "'>Open</button>";
+      h += "</div>";
+    });
+    h += "</div>";
+    var need = {};
+    plan.forEach(function (p) { scaled(p.r, p.portions).forEach(function (i) { var k = i[0] + "|" + i[2]; need[k] = (need[k] || 0) + i[1]; }); });
+    var buy = Object.keys(need).filter(function (k) { var n = k.split("|")[0]; return !pantry.has(n) && !subOnHand(n); });
+    h += "<h2>To buy for the week</h2>";
+    if (!buy.length) h += "<p class='ok'>✓ You have everything.</p>";
+    else { h += "<div class='ingbox'>"; buy.forEach(function (k) { var q = k.split("|"); h += "<div class='ingrow'><span><b>" + esc(q[0]) + "</b></span><span class='sub'>" + (q[1] === "pinch" ? "" : fmt(need[k], q[1])) + "</span></div>"; }); h += "</div>"; }
+    h += "<button class='btn ghost' id='tolist' style='width:100%;margin-top:10px'>Send all to my list</button>";
+    var cook = plan.slice().sort(function (x, y) { return (y.batch ? 1 : 0) - (x.batch ? 1 : 0) || y.r.time - x.r.time; });
+    var tot = cook.reduce(function (s, p) { return s + p.r.time; }, 0);
+    h += "<h2>Cook day, in this order</h2><p class='sub'>About " + Math.round(tot / 5) * 5 + " min total if you do one after another. Big batches first, they can sit while you do the rest.</p>";
+    cook.forEach(function (p, i) { h += "<div class='step'><div class='n'>" + (i + 1) + "</div><div><b>" + esc(p.r.name) + "</b> · " + p.portions + " portions · " + p.r.time + " min<br><button class='chip' data-open='" + p.r.id + "'>Open steps</button></div></div>"; });
+    var vs = vidsFor(plan.map(function (p) { return p.r; })).slice(0, 10);
+    if (vs.length) h += "<h2>Watch before you start</h2><p class='sub'>Short how-to videos for what you will be cutting and cooking.</p><div class='chips' style='flex-wrap:wrap'>" + vs.map(ytLink).join("") + "</div>";
+    return { html: h, plan: plan };
+  }
   function renderPlan() {
-    var el = $("#plan"), days = weekDays(pweek), cov = coverage(days), today = ymd(new Date());
+    var el = $("#plan"), days = weekDays(pweek), cov = coverage(days), today = ymd(new Date()), cp = null;
     var h = header("", "Your plan", "Plan meals and we check your vitamins.");
     h += "<div class='seg'><button data-v='week' class='" + (pview === "week" ? "on" : "") + "'>Week</button><button data-v='month' class='" + (pview === "month" ? "on" : "") + "'>Month</button></div>";
     if (pview === "month") {
@@ -398,6 +443,7 @@
         h += "</div>";
       });
       h += "<button class='btn lime' id='autofill' style='width:100%;margin:12px 0'>Fill my week for me</button>";
+      var cp = planCook(days); h += cp.html;
       h += "<h2>Vitamin check</h2><div class='nutbox'>";
       var gaps = [];
       Object.keys(NUT).forEach(function (n) {
@@ -419,6 +465,11 @@
     $$(".wk", el).forEach(function (b) { b.onclick = function () { pweek = +b.dataset.w; pview = "week"; renderPlan(); window.scrollTo(0, 0); }; });
     var pm = $("#pwm", el); if (pm) pm.onclick = function () { pweek--; renderPlan(); };
     var pp = $("#pwp", el); if (pp) pp.onclick = function () { pweek++; renderPlan(); };
+    var cpl = cp ? cp.plan : [];
+    var ppd = $("#ppd", el); if (ppd) { ppd.onclick = function () { planPP = Math.max(1, planPP - 1); save("vn_pp", planPP); renderPlan(); }; $("#ppu", el).onclick = function () { planPP = Math.min(8, planPP + 1); save("vn_pp", planPP); renderPlan(); }; }
+    $$("[data-batch]", el).forEach(function (b) { b.onclick = function () { batchOn[b.dataset.batch] = !batchOn[b.dataset.batch]; save("vn_batch", batchOn); renderPlan(); }; });
+    $$("[data-open]", el).forEach(function (b) { b.onclick = function () { var p = cpl.filter(function (x) { return x.r.id === b.dataset.open; })[0]; recipeSheet(b.dataset.open, p ? Math.min(12, p.portions) : null); }; });
+    var tl = $("#tolist", el); if (tl) tl.onclick = function () { cpl.forEach(function (p) { addPrep(p.r.id, Math.min(12, p.portions)); }); toast("Sent to your list"); };
     var af = $("#autofill", el); if (af) af.onclick = function () { autoFill(days); renderPlan(); toast("Week filled"); };
     $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { var p = b.dataset.rm.split("|"); planStore[p[0]].splice(+p[1], 1); save("vn_plan", planStore); renderPlan(); }; });
     $$("[data-add]", el).forEach(function (b) { b.onclick = function () { pickMeal(b.dataset.add); }; });
