@@ -165,7 +165,7 @@
 
   // ---------- COOK (ideas, build, skills) ----------
   var cookSub = "Ideas", cookFilter = "All", cookQ = "";
-  var TRACKS = ["All", "Trending", "Can make", "Base", "Sauces", "Mains", "Protein", "Snacks", "Dessert", "Smoothies"];
+  var TRACKS = ["All", "Trending", "Can make", "One-pot", "Base", "Sauces", "Mains", "Protein", "Snacks", "Dessert", "Smoothies"];
   var pickBase = null, pickMain = null, pickSauce = null;
   function mini(r, sel, key) { return "<div class='mini" + (sel === r.id ? " on" : "") + "' data-k='" + key + "' data-id='" + r.id + "'>" + pic(r) + "<span>" + esc(r.name) + "</span></div>"; }
   function renderCook() {
@@ -261,7 +261,7 @@
   function pairings(r) {
     var out = [];
     COMBOS.forEach(function (c) { if (c.indexOf(r.id) > -1) c.forEach(function (x) { if (x !== r.id && out.indexOf(x) < 0) out.push(x); }); });
-    var want = { Base: ["Mains", "Protein", "Sauces"], Sauces: ["Base", "Protein", "Mains"], Mains: ["Base", "Sauces"], Protein: ["Base", "Sauces"], Snacks: ["Smoothies", "Sauces"], Dessert: ["Smoothies"], Smoothies: ["Snacks", "Dessert"] }[r.track] || [];
+    var want = { Base: ["Mains", "Protein", "Sauces"], Sauces: ["Base", "Protein", "Mains"], Mains: ["Base", "Sauces"], Protein: ["Base", "Sauces"], "One-pot": ["Base", "Snacks"], Snacks: ["Smoothies", "Sauces"], Dessert: ["Smoothies"], Smoothies: ["Snacks", "Dessert"] }[r.track] || [];
     want.forEach(function (t) { RECIPES.filter(function (x) { return x.track === t && x.id !== r.id; }).forEach(function (x) { if (out.indexOf(x.id) < 0 && out.length < 6) out.push(x.id); }); });
     return out.slice(0, 6).map(function (id) { return byId[id]; });
   }

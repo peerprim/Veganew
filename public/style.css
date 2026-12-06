@@ -3,7 +3,7 @@
   --bg:#FBF6EE;--surface:#FFFFFF;--surface2:#F2EADC;--ink:#1D1B18;--mute:#7A7268;--line:#EADFCF;
   --pri:#F2542D;--onpri:#FFFFFF;--sec:#FFD35C;--onsec:#3A2A00;--ter:#D8CCFF;--onter:#2B1B6B;
   --warn:#C93A14;--shadow:0 6px 18px rgba(60,40,20,.09);--navbg:rgba(255,255,255,.95);
-  --t-Base:#FBE3A6;--t-Sauces:#FFC7A6;--t-Mains:#EBD6BE;--t-Protein:#CFE3F2;--t-Snacks:#DCD0FA;--t-Dessert:#F8CCDD;--t-Smoothies:#FFE08A;
+  --t-Base:#FBE3A6;--t-Sauces:#FFC7A6;--t-Mains:#EBD6BE;--t-Protein:#CFE3F2;--t-Snacks:#DCD0FA;--t-Dessert:#F8CCDD;--t-Smoothies:#FFE08A;--t-Onepot:#F7D9B5;
   --display:"Bricolage Grotesque",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 }
 body[data-theme="dark"]{
@@ -62,7 +62,7 @@ input:focus{border-color:var(--ink)}
 .swapnote{color:var(--onter);background:var(--ter);border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600}
 .pic{position:relative;width:68px;height:68px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;background:var(--surface2)}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pic.Base{background:var(--t-Base)}.pic.Sauces{background:var(--t-Sauces)}.pic.Mains{background:var(--t-Mains)}.pic.Protein{background:var(--t-Protein)}.pic.Snacks{background:var(--t-Snacks)}.pic.Dessert{background:var(--t-Dessert)}.pic.Smoothies{background:var(--t-Smoothies)}
+.pic.Base{background:var(--t-Base)}.pic.Sauces{background:var(--t-Sauces)}.pic.Mains{background:var(--t-Mains)}.pic.Protein{background:var(--t-Protein)}.pic.Snacks{background:var(--t-Snacks)}.pic.Dessert{background:var(--t-Dessert)}.pic.Smoothies{background:var(--t-Smoothies)}.pic.One-pot{background:var(--t-Onepot)}
 .hero{position:relative;height:150px;border-radius:22px;overflow:hidden;margin-bottom:12px;background:var(--t-Mains);cursor:pointer;box-shadow:var(--shadow)}
 .hero .em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
