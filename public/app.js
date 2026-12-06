@@ -23,6 +23,7 @@
   function toast(t) { var d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1600); }
   // Photo with emoji fallback (if the photo fails to load the emoji tile stays)
   function pic(r, extra) { return "<div class='pic " + r.track + (extra ? " " + extra : "") + "'>" + r.emoji + (r.photo ? "<img src='" + r.photo + "' alt='' loading='lazy' onerror='this.remove()'>" : "") + "</div>"; }
+  var LEAF = "<svg class='lf' viewBox='0 0 512 512'><path d='M256 438C150 372 88 262 98 104c124 18 190 140 158 334z' fill='#FFC21A'/><path d='M256 438c106-66 168-176 158-334-124 18-190 140-158 334z' fill='#C2185B'/></svg>";
   function header(eyebrow, title, sub) {
     return "<div class='hd'><h1>" + title + "</h1>" + (sub ? "<p class='sub'>" + sub + "</p>" : "") + "</div>";
   }
@@ -117,7 +118,7 @@
   function tile(n) { return "<div class='tile" + (pantry.has(n) ? " on" : "") + "' data-n='" + esc(n) + "'><span class='e'>" + (EMOJI[n] || "🥣") + "</span><span class='n'>" + esc(n) + "</span><button class='i' data-i='" + esc(n) + "' aria-label='About " + esc(n) + "'>ⓘ</button></div>"; }
   function renderPantry() {
     var el = $("#pantry"), rc = readyCount();
-    var h = header("", "What do you have?", "Tap what's in your kitchen.");
+    var h = header("", "What do you have?" + LEAF, "Tap what's in your kitchen.");
     if (!pantry.size && !pq) h += "<div class='quick'><b>New here?</b><p>Start with the basics most kitchens have.</p><button class='btn lime' id='basics'>Add the basics</button></div>";
     h += "<input type='search' id='pq' placeholder='Search an ingredient' value='" + esc(pq) + "'>";
     if (pq) {

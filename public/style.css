@@ -1,5 +1,6 @@
 /* Veganew design system v4. Brand C: beet (action), mustard (selected), radish (skills), aubergine ink, oat bg. Ink + cream are neutral. */
 :root{
+  --navink:#4A0D2B;--navon:#FFF1F3;
   --bg:#FFF1F3;--surface:#FFFFFF;--surface2:#FBDDE5;--ink:#4A0D2B;--mute:#8A5A6E;--line:#F3CBD6;
   --pri:#C2185B;--onpri:#FFFFFF;--sec:#FFC21A;--onsec:#3A2400;--ter:#FFB3C7;--onter:#4A0D2B;
   --warn:#B3123F;--shadow:0 6px 18px rgba(74,13,43,.12);--navbg:rgba(255,255,255,.95);
@@ -7,6 +8,7 @@
   --display:"Bricolage Grotesque",ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 }
 body[data-theme="dark"]{
+  --navink:#3A1A2D;--navon:#FFEFF3;
   --bg:#1E0A15;--surface:#2E1322;--surface2:#3A1A2D;--ink:#FFEFF3;--mute:#C79AAD;--line:#4A2438;
   --pri:#FF5C9A;--onpri:#2B0615;--sec:#FFC21A;--onsec:#3A2400;--ter:#5A2340;--onter:#FFD6E3;
   --warn:#FF9A7A;--shadow:0 6px 18px rgba(0,0,0,.45);--navbg:rgba(34,31,27,.95);
@@ -84,14 +86,14 @@ input:focus{border-color:var(--ink)}
 .pill{display:inline-block;background:var(--ter);color:var(--onter);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:6px 4px 0 0}
 
 /* nav: floating dark pill, Chef raised in the middle */
-nav{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--ink);border-radius:999px;padding:6px;box-shadow:0 14px 34px rgba(74,13,43,.35);max-width:420px;margin:auto;z-index:20}
+nav{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--navink);border-radius:999px;padding:6px;box-shadow:0 14px 34px rgba(74,13,43,.35);max-width:420px;margin:auto;z-index:20}
 nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;border-radius:999px;font:700 10.5px var(--display);color:rgba(255,241,243,.6);transition:background .2s,color .2s}
 nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{background:var(--bg);color:var(--ink)}
+nav button.on{background:var(--navon);color:var(--navink)}
 nav .chefnav{flex:0 0 64px;color:rgba(255,241,243,.6);background:none!important;padding:0}
 nav .chefnav span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pri);color:var(--onpri);margin-top:-26px;box-shadow:0 8px 20px rgba(194,24,91,.5);border:4px solid var(--bg)}
 nav .chefnav svg{fill:currentColor;stroke:none;width:24px;height:24px}
-nav .chefnav.on{color:var(--bg)}
+nav .chefnav.on{color:var(--navon)}
 nav .chefnav.on span{background:var(--sec);color:var(--ink)}
 nav .badge{position:absolute;top:2px;right:calc(50% - 20px)}
 .badge{position:absolute;top:0;right:22%;min-width:17px;height:17px;border-radius:9px;background:var(--pri);color:var(--onpri);font-size:10px;display:grid;place-items:center;padding:0 4px}
@@ -152,3 +154,6 @@ nav .badge{position:absolute;top:2px;right:calc(50% - 20px)}
 .supp{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:16px;padding:12px;margin-bottom:8px}
 .supp input{margin-top:4px;width:20px;height:20px;accent-color:var(--pri)}
 .supp .sub{display:block}
+
+.hd h1 .lf{width:.8em;height:.8em;vertical-align:-.06em;margin-left:.25em}
+nav .chefnav svg{fill:currentColor}
