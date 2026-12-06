@@ -165,7 +165,7 @@
 
   // ---------- COOK (ideas, build, skills) ----------
   var cookSub = "Ideas", cookFilter = "All", cookQ = "";
-  var TRACKS = ["All", "Can make", "Base", "Sauces", "Mains", "Protein", "Snacks", "Dessert", "Smoothies"];
+  var TRACKS = ["All", "Trending", "Can make", "Base", "Sauces", "Mains", "Protein", "Snacks", "Dessert", "Smoothies"];
   var pickBase = null, pickMain = null, pickSauce = null;
   function mini(r, sel, key) { return "<div class='mini" + (sel === r.id ? " on" : "") + "' data-k='" + key + "' data-id='" + r.id + "'>" + pic(r) + "<span>" + esc(r.name) + "</span></div>"; }
   function renderCook() {
@@ -181,7 +181,8 @@
       h += "<input type='search' id='eq' placeholder='Search recipes' value='" + esc(cookQ) + "'><div class='chips' style='margin:10px 0 12px'>" + TRACKS.map(function (t) { return "<button class='chip" + (cookFilter === t ? " on" : "") + "' data-f='" + t + "'>" + t + "</button>"; }).join("") + "</div>";
       var list = RECIPES.filter(function (r) {
         if (cookFilter === "Can make" && !status(r).ready) return false;
-        if (cookFilter !== "All" && cookFilter !== "Can make" && r.track !== cookFilter) return false;
+        if (cookFilter === "Trending" && !r.hot) return false;
+        if (cookFilter !== "All" && cookFilter !== "Can make" && cookFilter !== "Trending" && r.track !== cookFilter) return false;
         var q = cookQ.toLowerCase();
         return !q || (r.name + " " + r.track + " " + r.ing.map(function (i) { return i[0]; }).join(" ")).toLowerCase().indexOf(q) > -1;
       }).sort(function (a, b) { return status(a).miss.length - status(b).miss.length; });

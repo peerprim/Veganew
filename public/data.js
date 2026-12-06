@@ -151,5 +151,49 @@ const PHOTOS = {
  "oat-bites":P+"b418f6e6-9b01-499f-864f-4383106eb6c6.jpeg",
  "banana-smoothie":P+"51f258e3-48c8-4689-a020-5632a03c46f5.jpeg"
 };
+// ---- Trending: quick, hack-style snacks and desserts ----
+RECIPES.push(
+{id:"smashed-potatoes",name:"Crispy smashed potatoes",track:"Snacks",time:40,base:2,emoji:"🥔",hot:1,
+ ing:[["Potatoes",500,"g"],["Olive oil",3,"tbsp"],["Salt",0.5,"tsp"],["Paprika",1,"tsp"],["Garlic",2,"clove"]],
+ steps:[["Boil whole small potatoes in salted water for 20 minutes until a knife slides in easily.",["simmer"]],["Drain and let them steam dry for 3 minutes. Dry potatoes get crispy.",["dry-crisp"]],["Put them on a tray, squash each one flat with a glass or a fork.",null],["Drizzle with oil, add salt, paprika and chopped garlic. Roast at 220°C for 25 minutes, flipping once.",["roast-hot"]]]},
+{id:"banana-nice-cream",name:"Chocolate banana ice cream",track:"Dessert",time:5,base:2,emoji:"🍨",hot:1,
+ ing:[["Bananas",3,"piece"],["Cocoa powder",1,"tbsp"],["Peanut butter",1,"tbsp"]],
+ steps:[["Hack: peel and slice ripe bananas, then freeze them overnight.",null],["Blend the frozen slices with cocoa and peanut butter. Scrape down the sides until it turns creamy like soft serve.",["soak-blend"]],["Eat right away, or freeze 30 minutes for scoopable ice cream.",null]]},
+{id:"tofu-feta",name:"Tofu feta",track:"Sauces",time:10,base:4,emoji:"🧀",hot:1,
+ ing:[["Tofu",200,"g"],["Lemon",0.5,"piece"],["Olive oil",2,"tbsp"],["Nutritional yeast",1,"tbsp"],["Salt",0.5,"tsp"]],
+ steps:[["Crumble the tofu into cubes or chunks with your hands.",null],["Mix with lemon juice, olive oil, nutritional yeast and salt.",["salt-acid"]],["Rest 30 minutes in the fridge. It gets tangier and tastes like feta on salads, toast and pasta.",null]]},
+{id:"tortilla-chips",name:"Crispy tortilla chips",track:"Snacks",time:15,base:2,emoji:"🌮",hot:1,
+ ing:[["Tortillas",4,"piece"],["Olive oil",1,"tbsp"],["Salt",0.25,"tsp"],["Paprika",0.5,"tsp"]],
+ steps:[["Brush tortillas lightly with oil and cut each into 8 triangles.",null],["Spread on a tray in one layer. Sprinkle with salt and paprika.",null],["Bake at 200°C for 8 to 10 minutes until golden. They crisp more as they cool.",["dry-crisp","roast-hot"]]]},
+{id:"chickpea-smash",name:"Smashed chickpea sandwich",track:"Mains",time:10,base:2,emoji:"🥪",hot:1,
+ ing:[["Chickpeas",240,"g"],["Tahini",2,"tbsp"],["Lemon",0.5,"piece"],["Onion",0.25,"piece"],["Salt",0.25,"tsp"],["Bread",4,"piece"]],
+ steps:[["Mash the chickpeas with a fork. Leave some chunks.",null],["Stir in tahini, lemon juice, finely chopped onion and salt.",["salt-acid","loosen"]],["Pile onto bread. Tastes like a tuna sandwich, no fish needed.",null]]},
+{id:"pb-banana-toast",name:"Peanut butter banana toast",track:"Snacks",time:5,base:1,emoji:"🍞",hot:1,
+ ing:[["Bread",2,"piece"],["Peanut butter",2,"tbsp"],["Bananas",1,"piece"],["Maple / agave",1,"tsp"]],
+ steps:[["Toast the bread until crisp.",["dry-crisp"]],["Spread peanut butter while the toast is still warm.",null],["Top with banana slices, a drizzle of maple and a pinch of salt.",["salt-acid"]]]},
+{id:"veggie-cheese-sauce",name:"Potato carrot cheese sauce",track:"Sauces",time:25,base:4,emoji:"🧡",hot:1,
+ ing:[["Potatoes",200,"g"],["Carrots",100,"g"],["Nutritional yeast",3,"tbsp"],["Olive oil",2,"tbsp"],["Garlic",1,"clove"],["Lemon",0.5,"piece"],["Salt",0.5,"tsp"]],
+ water:"about 120 ml of the cooking water",
+ steps:[["Peel and chop the potatoes and carrots small. Boil 15 minutes until very soft.",["simmer"]],["Blend with a little of the cooking water, plus nutritional yeast, oil, garlic, lemon and salt.",["soak-blend","loosen"]],["Add more cooking water until it pours like cheese sauce. Great on pasta, nachos and potatoes.",["salt-acid"]]]},
+{id:"baked-oats",name:"Chocolate baked oats",track:"Dessert",time:25,base:1,emoji:"🥣",hot:1,
+ ing:[["Oats",60,"g"],["Bananas",1,"piece"],["Cocoa powder",1,"tbsp"],["Baking powder",0.5,"tsp"],["Maple / agave",1,"tbsp"],["Salt",0.1,"tsp"]],
+ water:"about 80 ml water",
+ steps:[["Blend everything until smooth. The batter should be thick but pourable.",["soak-blend","loosen"]],["Pour into a small oven dish.",null],["Bake at 180°C for 20 minutes. Eat warm, like a gooey brownie cake.",["roast-hot"]]]},
+{id:"mug-brownie",name:"2-minute mug brownie",track:"Dessert",time:5,base:1,emoji:"☕",hot:1,
+ ing:[["Flour",4,"tbsp"],["Cocoa powder",2,"tbsp"],["Maple / agave",2,"tbsp"],["Olive oil",1,"tbsp"],["Baking powder",0.25,"tsp"],["Salt",0.1,"tsp"]],
+ water:"3 tbsp water",
+ steps:[["Stir everything together in a big mug until no dry flour is left.",["loosen"]],["Microwave 60 to 90 seconds. It should be set on top and gooey inside.",null],["Let it sit 1 minute. Top with a spoon of peanut butter if you like.",null]]},
+{id:"crispy-tofu-bites",name:"Crispy tofu bites",track:"Protein",time:30,base:2,emoji:"🍢",hot:1,
+ ing:[["Tofu",300,"g"],["Soy sauce",2,"tbsp"],["Flour",2,"tbsp"],["Paprika",1,"tsp"],["Olive oil",1,"tbsp"]],
+ steps:[["Hack: squeeze the tofu in a clean towel for 5 minutes. Less water means crispier bites.",["dry-crisp"]],["Tear it into bite-size pieces. Toss with soy sauce, then flour and paprika.",null],["Bake at 220°C with the oil for 25 minutes, turning once, until golden and crunchy.",["roast-hot"]]]},
+{id:"peanut-noodles",name:"5-minute peanut noodles",track:"Mains",time:10,base:2,emoji:"🍜",hot:1,
+ ing:[["Noodles",200,"g"],["Peanut butter",3,"tbsp"],["Soy sauce",2,"tbsp"],["Lemon",0.5,"piece"],["Garlic",1,"clove"],["Chilli",0.5,"tsp"]],
+ water:"about 4 tbsp hot noodle water",
+ steps:[["Cook the noodles as the pack says. Save a cup of the cooking water.",null],["In a bowl, stir peanut butter, soy sauce, lemon juice, grated garlic and chilli.",["salt-acid"]],["Add hot noodle water a spoon at a time until saucy, then toss in the noodles.",["loosen"]]]},
+{id:"apple-nachos",name:"Apple nachos",track:"Snacks",time:5,base:2,emoji:"🍎",hot:1,
+ ing:[["Apples",2,"piece"],["Peanut butter",2,"tbsp"],["Cocoa powder",1,"tsp"],["Walnuts",20,"g"],["Maple / agave",1,"tsp"]],
+ steps:[["Slice the apples thin and spread on a plate.",null],["Warm the peanut butter 10 seconds so it drizzles, then stir in maple and cocoa.",["loosen"]],["Drizzle over the apples and sprinkle with chopped walnuts.",null]]}
+);
+
 RECIPES.forEach(function (r) { r.photo = PHOTOS[r.id] || null; });
 const STARTER = ["Rice","Onion","Garlic","Olive oil","Salt","Chickpeas"];
