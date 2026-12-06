@@ -83,15 +83,17 @@ input:focus{border-color:var(--ink)}
 .skillrow .dots{float:right;color:var(--pri);letter-spacing:2px;font-size:12px}
 .pill{display:inline-block;background:var(--ter);color:var(--onter);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:6px 4px 0 0}
 
-/* nav: Chef lives in the middle */
-nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;align-items:flex-end;justify-content:space-around;background:var(--navbg);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:7px 6px;box-shadow:0 10px 30px rgba(0,0,0,.14);max-width:536px;margin:auto;z-index:20}
-nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:18px;font:700 11px var(--display);color:var(--mute)}
-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{background:var(--ink);color:var(--bg)}
-nav .chefnav{color:var(--ink);background:none!important}
-nav .chefnav span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--pri);color:var(--onpri);margin-top:-22px;box-shadow:0 6px 16px rgba(242,84,45,.4);border:3px solid var(--bg)}
-nav .chefnav svg{fill:currentColor;stroke:none}
-nav .chefnav.on span{background:var(--ink);color:var(--bg)}
+/* nav: floating dark pill, Chef raised in the middle */
+nav{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;justify-content:space-between;gap:2px;background:var(--ink);border-radius:999px;padding:6px;box-shadow:0 14px 34px rgba(29,27,24,.32);max-width:420px;margin:auto;z-index:20}
+nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 6px;border-radius:999px;font:700 10.5px var(--display);color:rgba(251,246,238,.55);transition:background .2s,color .2s}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--bg);color:var(--ink)}
+nav .chefnav{flex:0 0 64px;color:rgba(251,246,238,.55);background:none!important;padding:0}
+nav .chefnav span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pri);color:var(--onpri);margin-top:-26px;box-shadow:0 8px 20px rgba(242,84,45,.5);border:4px solid var(--bg)}
+nav .chefnav svg{fill:currentColor;stroke:none;width:24px;height:24px}
+nav .chefnav.on{color:var(--bg)}
+nav .chefnav.on span{background:var(--sec);color:var(--ink)}
+nav .badge{position:absolute;top:2px;right:calc(50% - 20px)}
 .badge{position:absolute;top:0;right:22%;min-width:17px;height:17px;border-radius:9px;background:var(--pri);color:var(--onpri);font-size:10px;display:grid;place-items:center;padding:0 4px}
 .cta{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:528px;margin:auto;z-index:15}
 

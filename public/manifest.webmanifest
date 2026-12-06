@@ -1,1 +1,1 @@
-{"name":"Veganew","short_name":"Veganew","start_url":"/","display":"standalone","background_color":"#0b1410","theme_color":"#0b1410","icons":[]}
+{"name":"Veganew","short_name":"Veganew","start_url":"/","display":"standalone","background_color":"#FBF6EE","theme_color":"#FBF6EE","icons":[{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"/icon.svg","sizes":"any","type":"image/svg+xml"}]}
