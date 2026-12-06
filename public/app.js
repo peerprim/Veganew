@@ -274,29 +274,24 @@
   // ---------- LIST: Buy -> Cook (visual, 10-year-old simple) ----------
   function renderPrep() {
     var el = $("#prep"), wd = weekData(), plan = wd.plan, buy = wd.buy;
-    var h = header("", "Shop & cook", "Overview first. Buy and Cook help you step by step.");
+    var h = header("", "Shop & cook", "Everything on one page. Scroll, or jump.");
     if (!plan.length) { el.innerHTML = h + "<div class='empty'><div class='big'>🗓️</div><b>Nothing planned yet</b><p>Pick meals for your days first.</p><button class='btn' id='gop'>Plan my week</button></div>"; $("#gop", el).onclick = function () { show("plan"); }; setCta(null); return; }
     var have = buy.filter(function (b) { return got[b.n]; }).length, allGot = !buy.length || have === buy.length;
-    h += "<div class='steps2'><button data-ls='over' class='" + (lstep === "over" ? "on" : "") + "'>Overview</button><button data-ls='buy' class='" + (lstep === "buy" ? "on" : "") + "'>Buy" + (allGot ? " ✓" : "") + "</button><button data-ls='cook' class='" + (lstep === "cook" ? "on" : "") + "'>Cook</button></div>";
-    if (lstep === "over") {
-      h += "<div class='daykey'><span class='sub'>Your week at a glance. Nothing to tap.</span></div>";
+    h += "<div class='steps2'><button data-jump='sec-over'>Plan</button><button data-jump='sec-buy'>Buy" + (allGot ? " ✓" : "") + "</button><button data-jump='sec-cook'>Cook</button></div>";
+    {
+      h += "<div id='sec-over'></div><div class='daykey'><span class='sub'>Your week at a glance. Nothing to tap.</span></div>";
       wd.blocks.forEach(function (bl, bi) {
         var items = plan.filter(function (p) { return p.block === bl; }), c = DAYC[bi % 7];
         h += "<div class='ov' style='border-color:" + c[0] + "'><div class='ovh' style='background:" + c[0] + ";color:" + c[1] + "'>" + blockName(bl) + "<span>" + (items.length ? "cook on " + DOW[bl[0].i] : "free") + "</span></div>";
         if (!items.length) h += "<div class='sub' style='padding:12px'>Nothing planned. Eat leftovers or go out.</div>";
-        items.forEach(function (p) { h += "<div class='ovr'>" + pic(p.r) + "<div class='meta'><b>" + esc(p.r.name) + "</b><div class='row'>" + p.portions + " portions · " + p.r.time + " min" + (doneMeals[p.key] ? " · ✓ cooked" : "") + "</div>" + (p.bi && p.batch ? "<div class='sub'>" + p.bi.keep + "</div>" : "") + "</div></div>"; });
+        items.forEach(function (p) { h += "<div class='ovr' data-r='" + p.r.id + "' style='cursor:pointer'>" + pic(p.r) + "<div class='meta'><b>" + esc(p.r.name) + "</b><div class='row'>" + p.portions + " portions · " + p.r.time + " min" + (doneMeals[p.key] ? " · ✓ cooked" : "") + "</div>" + (p.bi && p.batch ? "<div class='sub'>" + p.bi.keep + "</div>" : "") + "</div></div>"; });
         h += "</div>";
       });
       plan.filter(function (p) { return p.manual; }).forEach(function (p) { h += "<div class='ov'><div class='ovh' style='background:var(--ink);color:var(--bg)'>Extra<span>cook anytime</span></div><div class='ovr'>" + pic(p.r) + "<div class='meta'><b>" + esc(p.r.name) + "</b><div class='row'>" + p.portions + " portions · " + p.r.time + " min</div></div></div></div>"; });
-      h += "<h2>Shopping list</h2>";
-      if (!buy.length) h += "<p class='ok'>✓ You have everything.</p>";
-      else {
-        var g2 = {}; buy.forEach(function (b) { var c2 = catOf[b.n] || "Other"; (g2[c2] = g2[c2] || []).push(b); });
-        h += "<div class='ingbox'>"; Object.keys(g2).forEach(function (c2) { h += "<div class='aisle'>" + esc(c2) + "</div>"; g2[c2].forEach(function (b) { h += "<div class='ingrow'><span>" + (EMOJI[b.n] || "") + " <b>" + esc(b.n) + "</b></span><span class='sub'>" + (b.u === "pinch" ? "" : fmt(b.amt, b.u)) + "</span></div>"; }); }); h += "</div>";
-      }
       h += "<button class='btn ghost' id='copyl' style='width:100%;margin-top:12px'>Copy plan as text</button>";
-      h += "<p class='sub' style='text-align:center;margin-top:10px'>Want help while shopping or cooking? Use the Buy and Cook tabs.</p>";
-    } else if (lstep === "buy") {
+    }
+    {
+      h += "<h2 class='sec' id='sec-buy' style='margin-top:22px'>Shopping list</h2>";
       var pct = buy.length ? Math.round(have / buy.length * 100) : 100;
       h += "<div class='basket'><div><b>" + (buy.length ? have + " of " + buy.length + " in your basket" : "You have everything!") + "</b></div><div class='ring'><i style='width:" + pct + "%'></i></div></div>";
       h += "<div class='daykey'>" + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return dot(i); }).join("") + "<span class='sub'>= which day needs it</span></div>";
@@ -309,9 +304,9 @@
         });
       });
       if (buy.length) h += "<button class='linkbtn' id='clrgot'>Untick all</button>";
-      h += "<button class='btn" + (allGot ? "" : " ghost") + "' id='tocook' style='width:100%;margin-top:14px'>" + (allGot ? "Shopping done. Now cook →" : "Skip to cooking →") + "</button>";
-    } else {
-      h += "<p class='sub' style='margin:0 0 10px'>Tap <b>Start cooking</b> and it walks you through, one step at a time.</p>";
+    }
+    {
+      h += "<h2 class='sec' id='sec-cook' style='margin-top:22px'>Cook</h2><p class='sub' style='margin:0 0 10px'>Tap <b>Start cooking</b> and it walks you through, one step at a time.</p>";
       var cook = plan.slice().sort(function (x, y) { return (x.days.length ? x.days[0] : 9) - (y.days.length ? y.days[0] : 9); });
       cook.forEach(function (p) {
         var fd = p.days.length ? p.days[0] : 0, c = DAYC[fd], dn = doneMeals[p.key];
@@ -326,14 +321,14 @@
     }
     h += "<div style='height:10px'></div>";
     el.innerHTML = h; setCta(null);
-    $$("[data-ls]", el).forEach(function (b) { b.onclick = function () { lstep = b.dataset.ls; renderPrep(); window.scrollTo(0, 0); }; });
+    $$("[data-jump]", el).forEach(function (b) { b.onclick = function () { var t = document.getElementById(b.dataset.jump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
     $$(".buy", el).forEach(function (b) { b.onclick = function () { var n = b.dataset.got; if (got[n]) delete got[n]; else got[n] = true; save("vn_got", got); renderPrep(); }; });
     var cpb = $("#copyl", el); if (cpb) cpb.onclick = function () {
       var t = "My Veganew week\n\n"; wd.blocks.forEach(function (bl) { var its = plan.filter(function (p) { return p.block === bl; }); t += blockName(bl) + ": " + (its.length ? its.map(function (p) { return p.r.name + " (" + p.portions + " portions)"; }).join(", ") : "free") + "\n"; });
       t += "\nBuy:\n" + buy.map(function (b) { return "- " + b.n + (b.u === "pinch" ? "" : " " + fmt(b.amt, b.u)); }).join("\n");
       try { navigator.clipboard.writeText(t); toast("Copied"); } catch (e) { toast("Could not copy"); } };
+    $$("[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r, byId[c.dataset.r].base); }; });
     var cg = $("#clrgot", el); if (cg) cg.onclick = function () { got = {}; save("vn_got", got); renderPrep(); };
-    var tc = $("#tocook", el); if (tc) tc.onclick = function () { lstep = "cook"; renderPrep(); window.scrollTo(0, 0); };
     var pd = $("#ppd", el); if (pd) { pd.onclick = function () { planPP = Math.max(1, planPP - 1); save("vn_pp", planPP); renderPrep(); }; $("#ppu", el).onclick = function () { planPP = Math.min(8, planPP + 1); save("vn_pp", planPP); renderPrep(); }; }
     $$("[data-batch]", el).forEach(function (b) { b.onclick = function () { batchOn[b.dataset.batch] = !batchOn[b.dataset.batch]; save("vn_batch", batchOn); renderPrep(); }; });
     $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { prep = prep.filter(function (p) { return p.id !== b.dataset.rm; }); save("vn_prep", prep); render(); }; });
@@ -516,7 +511,7 @@
         var ids = blockIds(bl), c = DAYC[bi % 7], isToday = bl.some(function (x) { return ymd(x.d) === today; });
         h += "<div class='day" + (isToday ? " today" : "") + "' style='border-left:8px solid " + c[0] + "'><div class='dh'><div class='dds2'>" + bl.map(function (x) { return dot(x.i, true); }).join("") + "</div><b style='width:auto'>" + blockName(bl) + "</b><span></span><button class='chip' data-add='" + bi + "'>+ Add</button></div>";
         if (!ids.length) h += "<div class='sub' style='padding:8px 0 2px'>Nothing to cook yet. Cook once, eat for " + bl.length + (bl.length === 1 ? " day." : " days."); 
-        else ids.forEach(function (id) { var r = byId[id]; if (r) h += "<div class='pm'><span class='pmn'>" + pic(r) + "<span>" + esc(r.name) + "<br><span class='sub'>" + bl.length * planPP + " portions · " + r.time + " min</span></span></span><button data-rm='" + bi + "|" + id + "' aria-label='Remove'>✕</button></div>"; });
+        else ids.forEach(function (id) { var r = byId[id]; if (r) h += "<div class='pm'><span class='pmn' data-r='" + r.id + "' style='cursor:pointer'>" + pic(r) + "<span>" + esc(r.name) + "<br><span class='sub'>" + bl.length * planPP + " portions · " + r.time + " min</span></span></span><button data-rm='" + bi + "|" + id + "' aria-label='Remove'>✕</button></div>"; });
         h += (ids.length ? "" : "</div>") + "</div>";
       });
       h += "<button class='btn lime' id='autofill' style='width:100%;margin:12px 0'>Fill my week for me</button>";
@@ -550,7 +545,7 @@
     $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { var p = b.dataset.rm.split("|"); blockRm(BL[+p[0]], p[1]); renderPlan(); }; });
     $$("[data-add]", el).forEach(function (b) { b.onclick = function () { pickMeal(BL[+b.dataset.add]); }; });
     $$("[data-fix]", el).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var bl = BL.slice().sort(function (x, y) { return blockIds(x).length - blockIds(y).length; })[0]; blockAdd(bl, b.dataset.fix); renderPlan(); toast("Added to " + blockName(bl)); }; });
-    $$(".card[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r, byId[c.dataset.r].base); }; });
+    $$("[data-r]", el).forEach(function (c) { c.onclick = function () { recipeSheet(c.dataset.r, byId[c.dataset.r].base); }; });
     $$("[data-s]", el).forEach(function (b) { b.onchange = function () { suppOn[b.dataset.s] = b.checked; save("vn_supp", suppOn); }; });
   }
   function pickMeal(bl) {

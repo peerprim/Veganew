@@ -205,3 +205,6 @@ nav .chefnav svg{fill:currentColor}
 .aisle{font:800 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:10px 0 2px}
 .steps2 button{font-size:15px;padding:12px 4px}
 body.chatmode{padding-bottom:0;height:100dvh;min-height:0;overflow:hidden}
+
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.steps2{position:sticky;top:0;z-index:5;background:var(--bg)}
