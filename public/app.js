@@ -237,12 +237,16 @@
       h += "<div class='ingrow'><span>" + (i[2] === "pinch" ? "" : "<b>" + fmt(i[1], i[2]) + "</b> ") + esc(i[0]) + "</span>" + right + "</div>";
     });
     if (r.water) h += "<div class='ingrow'><span class='sub'>Plus " + esc(scaleWater(r.water, sv / r.base)) + "</span><span></span></div>";
-    h += "</div><h2>Steps</h2>";
+    h += "</div>";
+    var pr = pairings(r);
+    if (pr.length) h += "<h2>Goes well with</h2><div class='pick'>" + pr.map(function (x) { return "<div class='mini' data-go='" + x.id + "'>" + pic(x) + "<span>" + esc(x.name) + "</span></div>"; }).join("") + "</div>";
+    h += "<h2>Steps</h2>";
     r.steps.forEach(function (s, k) {
       h += "<div class='step'><div class='n'>" + (k + 1) + "</div><div>" + esc(s[0]) + (s[1] ? "<br>" + s[1].map(function (x) { return "<span class='pill'>" + esc(SKILLS[x].name) + (skillCount[x] ? "" : " · new") + "</span>"; }).join("") : "") + "</div></div>";
     });
     h += "<div class='sheetbar'><button class='btn ghost' id='addp'>Add to list</button><button class='btn' id='did'>I cooked this</button></div>";
     sheet(h, function (s) {
+      $$("[data-go]", s).forEach(function (g) { g.onclick = function () { recipeSheet(g.dataset.go); s.scrollTop = 0; }; });
       $("#dn", s).onclick = function () { recipeSheet(id, Math.max(1, sv - 1)); };
       $("#up", s).onclick = function () { recipeSheet(id, Math.min(12, sv + 1)); };
       $$("[data-u]", s).forEach(function (b) { b.onclick = function () { us = b.dataset.u === "us"; save("vn_us", us); recipeSheet(id, sv); }; });
@@ -252,6 +256,13 @@
         save("vn_skills", skillCount); closeSheet(); toast("Nice. Skills levelled up"); render();
       };
     });
+  }
+  function pairings(r) {
+    var out = [];
+    COMBOS.forEach(function (c) { if (c.indexOf(r.id) > -1) c.forEach(function (x) { if (x !== r.id && out.indexOf(x) < 0) out.push(x); }); });
+    var want = { Base: ["Mains", "Protein", "Sauces"], Sauces: ["Base", "Protein", "Mains"], Mains: ["Base", "Sauces"], Protein: ["Base", "Sauces"], Snacks: ["Smoothies", "Sauces"], Dessert: ["Smoothies"], Smoothies: ["Snacks", "Dessert"] }[r.track] || [];
+    want.forEach(function (t) { RECIPES.filter(function (x) { return x.track === t && x.id !== r.id; }).forEach(function (x) { if (out.indexOf(x.id) < 0 && out.length < 6) out.push(x.id); }); });
+    return out.slice(0, 6).map(function (id) { return byId[id]; });
   }
   function addPrep(id, sv) { var f = prep.filter(function (p) { return p.id === id; })[0]; if (f) f.servings = sv; else prep.push({ id: id, servings: sv }); save("vn_prep", prep); }
 
