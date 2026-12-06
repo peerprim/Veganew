@@ -271,40 +271,81 @@
   }
   function addPrep(id, sv) { var f = prep.filter(function (p) { return p.id === id; })[0]; if (f) f.servings = sv; else prep.push({ id: id, servings: sv }); save("vn_prep", prep); }
 
-  // ---------- LIST: shop + cook plan for the week ----------
+  // ---------- LIST: Buy -> Cook (visual, 10-year-old simple) ----------
   function renderPrep() {
     var el = $("#prep"), wd = weekData(), plan = wd.plan, buy = wd.buy;
-    var h = header("", "Shop & cook", "Everything for your week in one place.");
-    if (!plan.length) { el.innerHTML = h + "<div class='soon'>Nothing planned yet.<br>Fill your week in Plan, or open a recipe and tap “Add to list”.</div><button class='btn' id='gop' style='width:100%;margin-top:12px'>Go to Plan</button>"; $("#gop", el).onclick = function () { show("plan"); }; setCta(null); return; }
-    h += "<div class='card' style='display:block'><div style='display:flex;align-items:center;justify-content:space-between'><b>Portions per meal</b><div class='stepper'><button id='ppd' aria-label='Fewer'>−</button><span>" + planPP + "</span><button id='ppu' aria-label='More'>+</button></div></div></div>";
-    var have = buy.filter(function (b) { return got[b.n]; }).length;
-    h += "<h2>1 · Buy <i class='" + (have === buy.length && buy.length ? "has" : "") + "' style='font-style:normal'>" + have + "/" + buy.length + "</i></h2>";
-    if (!buy.length) h += "<p class='ok'>✓ You have everything. Skip to cooking.</p>";
-    else {
-      h += "<div class='ingbox'>";
-      buy.forEach(function (b) { h += "<label class='buyrow" + (got[b.n] ? " done" : "") + "'><input type='checkbox' data-got='" + esc(b.n) + "'" + (got[b.n] ? " checked" : "") + "><span><b>" + esc(b.n) + "</b> <span class='amt'>" + (b.u === "pinch" ? "" : fmt(b.amt, b.u)) + "</span><br><span class='sub'>for " + b.by.map(esc).join(", ") + "</span></span></label>"; });
-      h += "</div><button class='linkbtn' id='clrgot'>Untick all</button>";
+    var h = header("", "Shop & cook", "Two steps. Tap to do them.");
+    if (!plan.length) { el.innerHTML = h + "<div class='empty'><div class='big'>🗓️</div><b>Nothing planned yet</b><p>Pick meals for your days first.</p><button class='btn' id='gop'>Plan my week</button></div>"; $("#gop", el).onclick = function () { show("plan"); }; setCta(null); return; }
+    var have = buy.filter(function (b) { return got[b.n]; }).length, allGot = !buy.length || have === buy.length;
+    h += "<div class='steps2'><button data-ls='buy' class='" + (lstep === "buy" ? "on" : "") + "'><i>1</i> Buy" + (allGot ? " ✓" : "") + "</button><button data-ls='cook' class='" + (lstep === "cook" ? "on" : "") + "'><i>2</i> Cook</button></div>";
+    if (lstep === "buy") {
+      var pct = buy.length ? Math.round(have / buy.length * 100) : 100;
+      h += "<div class='basket'><div><b>" + (buy.length ? have + " of " + buy.length + " in your basket" : "You have everything!") + "</b></div><div class='ring'><i style='width:" + pct + "%'></i></div></div>";
+      h += "<div class='daykey'>" + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return dot(i); }).join("") + "<span class='sub'>= which day needs it</span></div>";
+      var groups = {}; buy.forEach(function (b) { var c = catOf[b.n] || "Other"; (groups[c] = groups[c] || []).push(b); });
+      Object.keys(groups).forEach(function (c) {
+        h += "<h2 class='sec'>" + esc(c) + "</h2>";
+        groups[c].forEach(function (b) {
+          var ds = Object.keys(b.by.days).map(Number).sort();
+          h += "<div class='buy" + (got[b.n] ? " done" : "") + "' data-got='" + esc(b.n) + "'><div class='chk'>" + (got[b.n] ? "✓" : "") + "</div><div class='em'>" + (EMOJI[b.n] || "🥣") + "</div><div class='bt'><b>" + esc(b.n) + "</b><span class='amt'>" + (b.u === "pinch" ? "a pinch" : fmt(b.amt, b.u)) + "</span><span class='sub'>" + b.by.meals.map(esc).join(" · ") + "</span></div><div class='dds'>" + ds.map(function (i) { return dot(i); }).join("") + "</div></div>";
+        });
+      });
+      if (buy.length) h += "<button class='linkbtn' id='clrgot'>Untick all</button>";
+      h += "<button class='btn" + (allGot ? "" : " ghost") + "' id='tocook' style='width:100%;margin-top:14px'>" + (allGot ? "Shopping done. Now cook →" : "Skip to cooking →") + "</button>";
+    } else {
+      h += "<p class='sub' style='margin:0 0 10px'>Tap <b>Start cooking</b> and it walks you through, one step at a time.</p>";
+      var cook = plan.slice().sort(function (x, y) { return (x.days.length ? x.days[0] : 9) - (y.days.length ? y.days[0] : 9); });
+      cook.forEach(function (p) {
+        var fd = p.days.length ? p.days[0] : 0, c = DAYC[fd], dn = doneMeals[p.key];
+        var vs = vidsFor([p.r]).slice(0, 3);
+        h += "<div class='cc" + (dn ? " done" : "") + "'><div class='cch' style='background:" + c[0] + ";color:" + c[1] + "'>" + (p.days.length ? "Cook on " + DOW[fd] : "Cook anytime") + (p.batch ? " · batch" : "") + (dn ? " · ✓ done" : "") + "</div>";
+        h += "<div class='ccb'>" + pic(p.r) + "<div class='meta'><b>" + esc(p.r.name) + "</b><div class='row'>" + p.portions + " portions · " + p.r.time + " min</div>" + (p.days.length ? "<div class='eats'><span class='sub'>Eat on</span> " + p.days.map(function (i) { return dot(i); }).join("") + (p.portions / planPP > p.n ? " <span class='sub'>+ " + (p.portions / planPP - p.n) + " spare</span>" : "") + "</div>" : "") + "</div></div>";
+        if (p.bi) h += "<div class='tipline'>" + (p.batch ? "Batch on: " : "Tip: make extra. ") + p.bi.keep + "</div>";
+        if (vs.length) h += "<div class='chips' style='flex-wrap:wrap;padding:0 12px 4px'>" + vs.map(ytLink).join("") + "</div>";
+        h += "<div class='ccf'><button class='btn' data-go='" + p.key + "' style='background:" + c[0] + ";color:" + c[1] + "'>" + (dn ? "Cook again" : "Start cooking") + "</button>" + (p.bi ? "<button class='chip" + (p.batch ? " on" : "") + "' data-batch='" + p.r.id + "'>" + (p.batch ? "Batch ✓" : "Batch it") + "</button>" : "") + (p.manual ? "<button class='chip' data-rm='" + p.r.id + "'>Remove</button>" : "") + "</div></div>";
+      });
+      h += "<div class='card' style='display:block;margin-top:6px'><div style='display:flex;align-items:center;justify-content:space-between'><b>Portions per meal</b><div class='stepper'><button id='ppd' aria-label='Fewer'>−</button><span>" + planPP + "</span><button id='ppu' aria-label='More'>+</button></div></div></div>";
     }
-    h += "<h2>2 · Cook, in this order</h2>";
-    var cook = plan.slice().sort(function (x, y) { return (y.batch ? 1 : 0) - (x.batch ? 1 : 0) || y.r.time - x.r.time; });
-    var tot = cook.reduce(function (s, p) { return s + p.r.time; }, 0);
-    h += "<p class='sub'>About " + (Math.round(tot / 5) * 5) + " min if you cook them one after another. Big batches first: they can simmer while you do the rest.</p>";
-    cook.forEach(function (p, i) {
-      h += "<div class='cookcard'><div class='step' style='margin:0'><div class='n'>" + (i + 1) + "</div><div><b>" + esc(p.r.name) + "</b><br><span class='sub'>Make " + p.portions + " portions · " + p.r.time + " min" + (p.n > 1 ? " · eaten " + p.n + "x this week" : "") + "</span>";
-      if (p.bi) h += "<br><span class='sub'>" + (p.batch ? "Batch on, " : "Good to make extra, ") + p.bi.keep + "</span>";
-      h += "</div></div><div class='cookbtns'><button class='chip' data-open='" + p.r.id + "'>Steps</button>" + (p.bi ? "<button class='chip" + (p.batch ? " on" : "") + "' data-batch='" + p.r.id + "'>" + (p.batch ? "Batch ✓" : "Batch it") + "</button>" : "") + (p.manual ? "<button class='chip' data-rm='" + p.r.id + "'>Remove</button>" : "") + "</div></div>";
-    });
-    var vs = vidsFor(plan.map(function (p) { return p.r; })).slice(0, 10);
-    if (vs.length) h += "<h2>3 · Watch before you start</h2><p class='sub'>Short how-to videos for what you will be cutting and cooking.</p><div class='chips' style='flex-wrap:wrap'>" + vs.map(ytLink).join("") + "</div>";
     h += "<div style='height:10px'></div>";
     el.innerHTML = h; setCta(null);
-    $("#ppd", el).onclick = function () { planPP = Math.max(1, planPP - 1); save("vn_pp", planPP); renderPrep(); };
-    $("#ppu", el).onclick = function () { planPP = Math.min(8, planPP + 1); save("vn_pp", planPP); renderPrep(); };
-    $$("[data-got]", el).forEach(function (b) { b.onchange = function () { if (b.checked) got[b.dataset.got] = true; else delete got[b.dataset.got]; save("vn_got", got); renderPrep(); }; });
+    $$("[data-ls]", el).forEach(function (b) { b.onclick = function () { lstep = b.dataset.ls; renderPrep(); window.scrollTo(0, 0); }; });
+    $$(".buy", el).forEach(function (b) { b.onclick = function () { var n = b.dataset.got; if (got[n]) delete got[n]; else got[n] = true; save("vn_got", got); renderPrep(); }; });
     var cg = $("#clrgot", el); if (cg) cg.onclick = function () { got = {}; save("vn_got", got); renderPrep(); };
+    var tc = $("#tocook", el); if (tc) tc.onclick = function () { lstep = "cook"; renderPrep(); window.scrollTo(0, 0); };
+    var pd = $("#ppd", el); if (pd) { pd.onclick = function () { planPP = Math.max(1, planPP - 1); save("vn_pp", planPP); renderPrep(); }; $("#ppu", el).onclick = function () { planPP = Math.min(8, planPP + 1); save("vn_pp", planPP); renderPrep(); }; }
     $$("[data-batch]", el).forEach(function (b) { b.onclick = function () { batchOn[b.dataset.batch] = !batchOn[b.dataset.batch]; save("vn_batch", batchOn); renderPrep(); }; });
-    $$("[data-open]", el).forEach(function (b) { b.onclick = function () { var p = plan.filter(function (x) { return x.r.id === b.dataset.open; })[0]; recipeSheet(b.dataset.open, p ? Math.min(12, p.portions) : null); }; });
     $$("[data-rm]", el).forEach(function (b) { b.onclick = function () { prep = prep.filter(function (p) { return p.id !== b.dataset.rm; }); save("vn_prep", prep); render(); }; });
+    $$("[data-go]", el).forEach(function (b) { b.onclick = function () { var p = plan.filter(function (x) { return x.key === b.dataset.go; })[0]; if (p) cookMode(p); }; });
+  }
+
+  // ---------- COOK MODE: one big step at a time ----------
+  function cookMode(p) {
+    var r = p.r, sc = scaled(r, p.portions), st = status(r), idx = -1, total = r.steps.length;
+    var layer = $("#layer"), box = document.createElement("div"); box.className = "cmode"; layer.appendChild(box);
+    function stepVids(txt) { var t = txt.toLowerCase(); return Object.keys(VIDS).filter(function (n) { return t.indexOf(n.toLowerCase()) > -1; }).slice(0, 2); }
+    function draw() {
+      var pct = Math.round((idx + 1) / (total + 1) * 100), h = "<div class='cmtop'><button class='x2' id='cmx' aria-label='Close'>×</button><div class='ring'><i style='width:" + pct + "%'></i></div><span>" + (idx < 0 ? "Get ready" : "Step " + (idx + 1) + "/" + total) + "</span></div><div class='cmbody'>";
+      if (idx < 0) {
+        h += "<div class='cmhero'>" + pic(r) + "</div><h1>" + esc(r.name) + "</h1><p class='sub'>" + p.portions + " portions · " + r.time + " min</p><h2>Get these out</h2>";
+        sc.forEach(function (i, k) { var s = st.items[k]; h += "<div class='buy' style='cursor:default'><div class='em'>" + (EMOJI[i[0]] || "🥣") + "</div><div class='bt'><b>" + esc(i[0]) + "</b><span class='amt'>" + (i[2] === "pinch" ? "a pinch" : fmt(i[1], i[2])) + "</span>" + (s.s === "swap" ? "<span class='sub'>use " + esc(s.sw.name) + "</span>" : "") + "</div></div>"; });
+        if (r.water) h += "<div class='buy' style='cursor:default'><div class='em'>💧</div><div class='bt'><b>Water</b><span class='amt'>" + esc(scaleWater(r.water, p.portions / r.base)) + "</span></div></div>";
+      } else {
+        var s = r.steps[idx], vs = stepVids(s[0]);
+        h += "<div class='bignum'>" + (idx + 1) + "</div><div class='bigtext'>" + esc(s[0]) + "</div>";
+        if (s[1]) h += "<div>" + s[1].map(function (x) { return "<span class='pill'>" + esc(SKILLS[x].name) + "</span>"; }).join("") + "</div>";
+        if (vs.length) h += "<div class='chips' style='flex-wrap:wrap;margin-top:14px'>" + vs.map(ytLink).join("") + "</div>";
+      }
+      h += "</div><div class='cmbar'>" + (idx >= 0 ? "<button class='btn ghost' id='cmb'>Back</button>" : "") + "<button class='btn' id='cmn'>" + (idx < 0 ? "Let's go →" : idx === total - 1 ? "Done ✓" : "Next →") + "</button></div>";
+      box.innerHTML = h;
+      $("#cmx", box).onclick = function () { box.remove(); };
+      var bk = $("#cmb", box); if (bk) bk.onclick = function () { idx--; draw(); };
+      $("#cmn", box).onclick = function () {
+        if (idx < total - 1) { idx++; draw(); box.querySelector(".cmbody").scrollTop = 0; return; }
+        r.steps.forEach(function (s2) { (s2[1] || []).forEach(function (x) { skillCount[x] = (skillCount[x] || 0) + 1; }); }); save("vn_skills", skillCount);
+        doneMeals[p.key] = true; save("vn_done", doneMeals); box.remove(); toast("Nice! Meal cooked 🎉"); render();
+      };
+    }
+    draw();
   }
 
   // ---------- CHEF (its own tab) ----------
@@ -411,14 +452,16 @@
     });
   }
 
-  var got = load("vn_got", {});
+  var got = load("vn_got", {}), doneMeals = load("vn_done", {}), lstep = "buy";
+  var DAYC = [["#C2185B", "#fff"], ["#FFC21A", "#3A2400"], ["#7C4DFF", "#fff"], ["#FF7043", "#fff"], ["#00A6A6", "#fff"], ["#F06292", "#fff"], ["#4A0D2B", "#fff"]];
+  function dot(i, big) { return "<span class='dd" + (big ? " big" : "") + "' style='background:" + DAYC[i][0] + ";color:" + DAYC[i][1] + "'>" + DOW[i][0] + "</span>"; }
   function weekData() {
-    var days = weekDays(pweek), count = {}, order = [];
-    days.forEach(function (d) { (planStore[ymd(d)] || []).forEach(function (id) { if (!byId[id]) return; if (!count[id]) { count[id] = 0; order.push(id); } count[id]++; }); });
-    var plan = order.map(function (id) { var r = byId[id], bi = batchInfo(r), b = !!(bi && batchOn[id]); return { r: r, n: count[id], bi: bi, batch: b, portions: Math.min(24, (b ? Math.max(count[id], 3) : count[id]) * planPP), manual: false }; });
-    prep.forEach(function (p) { if (byId[p.id] && !count[p.id]) plan.push({ r: byId[p.id], n: 1, bi: batchInfo(byId[p.id]), batch: false, portions: p.servings, manual: true }); });
+    var days = weekDays(pweek), meals = {}, order = [];
+    days.forEach(function (d, di) { (planStore[ymd(d)] || []).forEach(function (id) { if (!byId[id]) return; if (!meals[id]) { meals[id] = []; order.push(id); } meals[id].push(di); }); });
+    var plan = order.map(function (id) { var r = byId[id], bi = batchInfo(r), b = !!(bi && batchOn[id]), n = meals[id].length; return { r: r, n: n, days: meals[id], bi: bi, batch: b, portions: Math.min(24, (b ? Math.max(n, 3) : n) * planPP), manual: false, key: ymd(days[0]) + id }; });
+    prep.forEach(function (p) { if (byId[p.id] && !meals[p.id]) plan.push({ r: byId[p.id], n: 1, days: [], bi: batchInfo(byId[p.id]), batch: false, portions: p.servings, manual: true, key: "m" + p.id }); });
     var need = {}, by = {};
-    plan.forEach(function (p) { scaled(p.r, p.portions).forEach(function (i) { var k = i[0] + "|" + i[2]; need[k] = (need[k] || 0) + i[1]; (by[i[0]] = by[i[0]] || []).indexOf(p.r.name) < 0 && by[i[0]].push(p.r.name); }); });
+    plan.forEach(function (p) { scaled(p.r, p.portions).forEach(function (i) { var k = i[0] + "|" + i[2]; need[k] = (need[k] || 0) + i[1]; var x = (by[i[0]] = by[i[0]] || { meals: [], days: {} }); if (x.meals.indexOf(p.r.name) < 0) x.meals.push(p.r.name); p.days.forEach(function (di) { x.days[di] = 1; }); }); });
     var buy = Object.keys(need).filter(function (k) { var n = k.split("|")[0]; return !pantry.has(n) && !subOnHand(n); }).map(function (k) { var q = k.split("|"); return { n: q[0], u: q[1], amt: need[k], by: by[q[0]] }; });
     return { plan: plan, buy: buy, days: days };
   }
@@ -436,8 +479,8 @@
       h += "<div class='wknav'><button id='pwm' aria-label='Previous week'>‹</button><b>" + (pweek === 0 ? "This week" : pweek === 1 ? "Next week" : pweek === -1 ? "Last week" : days[0].getDate() + "/" + (days[0].getMonth() + 1)) + "</b><button id='pwp' aria-label='Next week'>›</button></div>";
       days.forEach(function (d, i) {
         var k = ymd(d), ids = planStore[k] || [];
-        h += "<div class='day" + (k === today ? " today" : "") + "'><div class='dh'><b>" + DOW[i] + "</b><span>" + d.getDate() + "</span><button class='chip' data-add='" + k + "'>+ Add</button></div>";
-        ids.forEach(function (id, j) { var r = byId[id]; if (r) h += "<div class='pm'><span>" + r.emoji + " " + esc(r.name) + "</span><button data-rm='" + k + "|" + j + "' aria-label='Remove'>✕</button></div>"; });
+        h += "<div class='day" + (k === today ? " today" : "") + "' style='border-left:8px solid " + DAYC[i][0] + "'><div class='dh'>" + dot(i, true) + "<b style='width:auto'>" + DOW[i] + " " + d.getDate() + "</b><span></span><button class='chip' data-add='" + k + "'>+ Add meal</button></div>";
+        ids.forEach(function (id, j) { var r = byId[id]; if (r) h += "<div class='pm'><span class='pmn'>" + pic(r) + esc(r.name) + "</span><button data-rm='" + k + "|" + j + "' aria-label='Remove'>✕</button></div>"; });
         h += "</div>";
       });
       h += "<button class='btn lime' id='autofill' style='width:100%;margin:12px 0'>Fill my week for me</button>";
