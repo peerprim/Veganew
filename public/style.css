@@ -208,3 +208,53 @@ body.chatmode{padding-bottom:0;height:100dvh;min-height:0;overflow:hidden}
 
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .steps2{position:sticky;top:0;z-index:5;background:var(--bg)}
+
+/* ---- Prep tab ---- */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.hint{background:var(--surface);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:10px;color:var(--ink)}
+.hint.ok{color:var(--ink);background:var(--sec);color:var(--onsec);font-weight:700}
+.tc{background:var(--surface);border-radius:18px;padding:10px;margin-bottom:8px}
+.tct{display:flex;align-items:center;gap:10px}
+.tcb{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tcb .btn.sm{width:auto;flex:1;padding:10px 12px;font-size:14px;min-width:120px}
+.tc.dragging,.wi.dragging{opacity:.4}
+.grip{flex:none;color:var(--mute);font-size:20px;line-height:1;padding:6px 4px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.crp{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;display:block}
+.crp>*{width:100%;height:100%}
+.crm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.xs{flex:none;color:var(--mute);padding:4px 8px;font-size:15px}
+.stepper.sm{padding:3px}.stepper.sm button{width:30px;height:30px;font-size:18px}.stepper.sm span{min-width:34px;font-size:14px}
+.wr{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:8px 10px;margin-bottom:6px;min-height:54px;transition:background .1s,outline-color .1s}
+.wr.today{outline:2px solid var(--pri)}
+.wr.over{background:var(--sec);outline:3px dashed var(--pri)}
+.wm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wi{display:flex;align-items:center;gap:4px;font-size:14px}
+.wn{cursor:pointer;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi i{font-style:normal;color:var(--mute);font-size:12px}
+.wi.lo{color:var(--mute)}
+.cookb{flex:none;padding:6px 12px;background:var(--pri);color:var(--onpri);font-weight:800}
+.wr>.chip{font-size:20px;line-height:1;padding:8px 14px}
+.dragghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-130%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vit{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.vp{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px}
+.vp.ok{background:var(--sec);color:var(--onsec)}.vp.no{background:var(--surface2);color:var(--warn)}
+.ppr{display:flex;align-items:center;margin:10px 0}
+#autofill{width:100%;margin-bottom:6px}
+.supp2{margin-top:16px;background:var(--surface);border-radius:16px;padding:10px 12px}.supp2 summary{font-weight:800;cursor:pointer}
+.row2{display:flex;justify-content:space-between;margin:6px 0}
+/* recipe sheet: goes well with scroller */
+.gwrap{position:relative;margin:0 -16px}
+.gw{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.gw::-webkit-scrollbar{display:none}
+.gw .mini{flex:none;width:112px;scroll-snap-align:start}
+.gwrap:after{content:"›";position:absolute;right:0;top:0;bottom:10px;width:54px;display:grid;place-items:center;padding-left:14px;font:800 30px var(--display);color:var(--pri);background:linear-gradient(90deg,transparent,var(--bg) 70%);pointer-events:none;transition:opacity .2s}
+.gwrap.end:after{opacity:0}
+.swipe{font:800 12px var(--display);color:var(--pri);letter-spacing:.04em}
+/* check sheet */
+.ck{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.ck .bt{flex:1;display:flex;flex-direction:column}
+.tog{display:flex;background:var(--surface2);border-radius:99px;padding:3px;gap:2px}
+.tog button{padding:7px 11px;border-radius:99px;font-weight:800;font-size:13px;color:var(--mute)}
+.tog button.on{background:var(--ink);color:var(--bg)}
+.wn{white-space:normal;line-height:1.2}.wn i{display:block}
+.sheet .facts{padding-right:44px}
