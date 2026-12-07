@@ -238,6 +238,7 @@
       var right = s.s === "have" ? "<span class='ok'>✓</span>" : s.s === "swap" ? "<span class='swapnote'>use " + esc(s.sw.name) + "</span>" : "<span class='miss'>need</span>";
       h += "<div class='ingrow'><span>" + (i[2] === "pinch" ? "" : "<b>" + fmt(i[1], i[2]) + "</b> ") + esc(i[0]) + "</span>" + right + "</div>";
     });
+    if (oil && OILS[oil.type] && oilDaysLeft() >= 0 && r.ing.some(function (i) { return i[0] === OILS[oil.type].uses; })) h += "<div class='ingrow'><span>" + OILS[oil.type].emoji + " <b>Use your " + OILS[oil.type].name.toLowerCase() + " here</b><br><span class='sub'>Swap it for the olive oil and go lighter on fresh " + OILS[oil.type].uses.toLowerCase() + ". " + oilDaysLeft() + " day" + (oilDaysLeft() === 1 ? "" : "s") + " left.</span></span><span></span></div>";
     if (r.water) h += "<div class='ingrow'><span class='sub'>Plus " + esc(scaleWater(r.water, sv / r.base)) + "</span><span></span></div>";
     h += "</div>";
     h += "<h2>Steps</h2>";
@@ -448,6 +449,40 @@
   function dot(i, big) { var c = bc(i); return "<span class='dd" + (big ? " big" : "") + "' style='background:" + c[0] + ";color:" + c[1] + "'>" + DOW[i][0] + "</span>"; }
   // ---------- PREP: saved meals -> days -> shopping list, one tab ----------
   var scans = load("vn_scan", []);
+  // ---------- FLAVOURED OIL ----------
+  var oil = load("vn_oil", null), oilPlan = load("vn_oilplan", null), bottle = load("vn_bottle", 400);
+  var OILS = {
+    garlic: { name: "Garlic oil", emoji: "🧄", uses: "Garlic", days: 4, keep: "Fridge only. Use within 4 days.", safe: "Homemade garlic oil can grow harmful bacteria if kept warm or too long. Fridge only, 4 days max. Never keep it on the counter. Spare? Freeze it in an ice tray.",
+      ing: function (ml) { return [["Olive oil", ml, "ml"], ["Garlic", Math.max(2, Math.round(ml / 25)), "clove"]]; },
+      steps: ["Peel the garlic and crush or slice it.", "Put the oil and garlic in a small pan on the lowest heat. Tiny bubbles only, never browning.", "Warm for 8 to 10 minutes, then take it off the heat and let it cool.", "Pour into a clean bottle (strain out the garlic if you like) and put it in the fridge straight away."] },
+    chilli: { name: "Chilli oil", emoji: "🌶️", uses: "Chilli", days: 14, keep: "Cool and dark, or the fridge. About 2 weeks.", safe: "Use dry chilli only, no fresh. Keep it in a clean bottle and stop using it if it smells off.",
+      ing: function (ml) { return [["Olive oil", ml, "ml"], ["Chilli", Math.max(1, Math.round(ml / 50)), "tsp"]]; },
+      steps: ["Put the chilli flakes in a heatproof jar or bowl.", "Warm the oil in a small pan until it just starts to shimmer. Do not let it smoke.", "Pour the hot oil over the chilli and stir. It will sizzle.", "Cool completely, pour into a clean bottle and keep it cool and dark."] }
+  };
+  function oilDaysLeft() { if (!oil) return 0; var made = new Date(oil.made + "T12:00:00"), end = dAt(made, OILS[oil.type].days); return Math.round((end - todayD()) / 86400000); }
+  function oilEnd() { return dAt(new Date(oil.made + "T12:00:00"), OILS[oil.type].days); }
+  function dayLabel(d) { return DOW[(d.getDay() + 6) % 7] + " " + d.getDate() + "/" + (d.getMonth() + 1); }
+  function oilUsers() { if (!oil) return []; var u = OILS[oil.type].uses; return RECIPES.filter(function (r) { return r.ing.some(function (i) { return i[0] === u; }); }).sort(function (a, b) { return (b.ing.some(function (i) { return i[0] === "Olive oil"; }) ? 1 : 0) + (b.track === "Bake" ? 2 : 0) - (a.ing.some(function (i) { return i[0] === "Olive oil"; }) ? 1 : 0) - (a.track === "Bake" ? 2 : 0); }); }
+  function makeOilSheet(type, ml) {
+    var O = OILS[type], ml2 = Math.min(ml || 150, bottle), ing = O.ing(ml2), end = dAt(todayD(), O.days);
+    var h = "<h3 style='margin-top:4px'>Make flavoured oil</h3><div class='chips' style='margin:6px 0 10px'>" + Object.keys(OILS).map(function (k) { return "<button class='chip" + (k === type ? " on" : "") + "' data-ot='" + k + "'>" + OILS[k].emoji + " " + OILS[k].name + "</button>"; }).join("") + "</div>";
+    h += "<div class='card' style='display:block'><div style='display:flex;align-items:center;justify-content:space-between'><b>Bottle size</b><div class='stepper sm'><button id='bd' aria-label='Smaller'>−</button><span style='min-width:64px'>" + bottle + " ml</span><button id='bu' aria-label='Bigger'>+</button></div></div>";
+    h += "<div style='display:flex;align-items:center;justify-content:space-between;margin-top:10px'><b>Make</b><div class='stepper sm'><button id='md' aria-label='Less'>−</button><span style='min-width:64px'>" + ml2 + " ml</span><button id='mu' aria-label='More'>+</button></div></div>";
+    h += "<div class='ring' style='margin-top:12px'><i style='width:" + Math.round(ml2 / bottle * 100) + "%'></i></div><span class='sub'>Fills " + ml2 + " of " + bottle + " ml (" + Math.round(ml2 / bottle * 100) + "%)</span></div>";
+    h += "<h2>You need</h2><div class='ingbox'>" + ing.map(function (i) { var have = pantry.has(i[0]); return "<div class='ingrow'><span><b>" + fmt(i[1], i[2]) + "</b> " + esc(i[0]) + "</span>" + (have ? "<span class='ok'>✓</span>" : "<span class='miss'>need</span>") + "</div>"; }).join("") + "</div>";
+    h += "<h2>Steps</h2>" + O.steps.map(function (t, k) { return "<div class='step'><div class='n'>" + (k + 1) + "</div><div>" + esc(t) + "</div></div>"; }).join("");
+    h += "<div class='hint'><b>" + O.keep + "</b> Use by " + dayLabel(end) + " if you make it today.<br><span class='sub'>" + O.safe + "</span></div>";
+    h += "<div class='sheetbar'><button class='btn' id='omade'>I made it</button><button class='btn ghost' id='obuy'>Add to shopping list</button></div>";
+    sheet(h, function (sh) {
+      $$("[data-ot]", sh).forEach(function (b) { b.onclick = function () { makeOilSheet(b.dataset.ot, ml2); }; });
+      $("#bd", sh).onclick = function () { bottle = Math.max(100, bottle - 50); save("vn_bottle", bottle); makeOilSheet(type, ml2); };
+      $("#bu", sh).onclick = function () { bottle = Math.min(1000, bottle + 50); save("vn_bottle", bottle); makeOilSheet(type, ml2); };
+      $("#md", sh).onclick = function () { makeOilSheet(type, Math.max(25, ml2 - 25)); };
+      $("#mu", sh).onclick = function () { makeOilSheet(type, Math.min(bottle, ml2 + 25)); };
+      $("#omade", sh).onclick = function () { oil = { type: type, ml: ml2, made: ymd(todayD()) }; oilPlan = null; save("vn_oil", oil); save("vn_oilplan", oilPlan); closeSheet(); toast(O.name + " made. Use by " + dayLabel(oilEnd())); show("prep"); };
+      $("#obuy", sh).onclick = function () { var miss = ing.filter(function (i) { return !pantry.has(i[0]); }); oilPlan = { type: type, ml: ml2 }; save("vn_oilplan", oilPlan); closeSheet(); toast(miss.length ? miss.length + " item" + (miss.length > 1 ? "s" : "") + " on your list" : "You have everything"); show("prep"); };
+    });
+  }
   function todayD() { var d = new Date(); d.setHours(12, 0, 0, 0); return d; }
   function runsFrom(from, days) {
     var out = [];
@@ -462,6 +497,7 @@
     var srcs = runs.map(function (x) { return { r: x.r, p: x.portions, only: null, label: x.r.name }; });
     prep.forEach(function (p) { if (byId[p.id]) srcs.push({ r: byId[p.id], p: p.servings, only: null, label: byId[p.id].name }); });
     scans.forEach(function (c) { if (byId[c.id]) srcs.push({ r: byId[c.id], p: c.servings, only: c.need, label: byId[c.id].name + " (batch)" }); });
+    if (oilPlan && OILS[oilPlan.type]) srcs.push({ r: { ing: OILS[oilPlan.type].ing(oilPlan.ml), base: 1 }, p: 1, only: null, label: OILS[oilPlan.type].name + " (" + oilPlan.ml + " ml)" });
     var need = {}, by = {};
     srcs.forEach(function (x) { scaled(x.r, x.p).forEach(function (i) {
       if (x.only && x.only.indexOf(i[0]) < 0) return;
@@ -502,6 +538,22 @@
   function renderPrep() {
     var el = $("#prep"), days = weekDays(pweek), tk = ymd(todayD()), ld = listData(), cov = coverage(days);
     var h = header("", "Prep", "Save meals, put them on days, buy what's missing.");
+    // flavoured oil
+    h += "<h2 class='sec' style='margin-top:4px'>🫒 Flavoured oil</h2>";
+    if (oil && OILS[oil.type]) {
+      var O = OILS[oil.type], left = oilDaysLeft(), endD = oilEnd(), users = oilUsers(), planned = [];
+      runsFrom(todayD(), 21).forEach(function (x) { if (x.start <= endD && x.r.ing.some(function (i) { return i[0] === O.uses; })) planned.push(x); });
+      if (left < 0) h += "<div class='oilc bad'><b>" + O.emoji + " " + O.name + " is past its date</b><span class='sub'>Throw it away, don't use it.</span><button class='btn sm' id='odrop'>Thrown away</button></div>";
+      else {
+        h += "<div class='oilc" + (left <= 1 ? " warn" : "") + "'><div style='display:flex;align-items:center;gap:10px'><span class='oe'>" + O.emoji + "</span><div style='flex:1'><b>" + O.name + " · " + oil.ml + " ml</b><div class='sub'>Use by " + dayLabel(endD) + " · " + (left === 0 ? "last day" : left + (left === 1 ? " day" : " days") + " left") + "</div></div><button class='xs' id='odrop' aria-label='Used up'>✕</button></div>";
+        h += planned.length ? "<div class='ok' style='margin-top:8px'>✓ Planned with it: " + planned.map(function (x) { return esc(x.r.name) + " (" + DOW[(x.start.getDay() + 6) % 7] + ")"; }).join(", ") + "</div>" : "<div class='miss' style='margin-top:8px'>Nothing planned with " + O.uses.toLowerCase() + " yet. Pick something:</div>";
+        h += "<div class='chips' style='flex-wrap:wrap;margin-top:6px'>" + users.slice(0, 5).map(function (r) { return "<button class='chip' data-ou='" + r.id + "'>+ " + esc(r.name) + "</button>"; }).join("") + "</div>";
+        h += "<div class='sub' style='margin-top:6px'>" + O.keep + "</div></div>";
+      }
+    } else {
+      h += "<button class='oilb' id='mkoil'><span class='oe'>🫒</span><span><b>Make flavoured oil</b><br><span class='sub'>Garlic or chilli. Choose how much for your bottle.</span></span></button>";
+      if (oilPlan && OILS[oilPlan.type]) h += "<div class='hint' style='margin-top:6px'>On your list: " + OILS[oilPlan.type].name + " (" + oilPlan.ml + " ml). <button class='linkbtn' id='omade2'>I made it</button> <button class='linkbtn' id='ocan'>Cancel</button></div>";
+    }
     // saved meals
     h += "<h2 class='sec' style='margin-top:4px'>Saved meals</h2>";
     if (!prep.length) h += "<div class='hint'>Nothing saved. Open a recipe and tap <b>Add to prep</b>. It lands here.</div>";
@@ -517,7 +569,8 @@
     if (np) { h += "<div class='vit'>" + Object.keys(NUT).map(function (n) { var ok = cov[n] >= NUT[n].t; if (!ok) gaps.push(n); return "<span class='vp " + (ok ? "ok" : "no") + "'>" + (ok ? "✓ " : "") + n + "</span>"; }).join("") + "</div>"; if (gaps.length) h += "<button class='btn lime' id='fixgaps' style='margin-bottom:10px'>Fix " + gaps.length + " vitamin gap" + (gaps.length > 1 ? "s" : "") + " for me</button>"; }
     days.forEach(function (d, i) {
       var ids = planStore[ymd(d)] || [];
-      h += "<div class='wr" + (ymd(d) === tk ? " today" : "") + "' data-day='" + i + "'>" + dot(i, true) + "<div class='wm'>";
+      var inOil = oil && OILS[oil.type] && d >= new Date(oil.made + "T00:00:00") && d <= oilEnd();
+      h += "<div class='wr" + (ymd(d) === tk ? " today" : "") + "' data-day='" + i + "'>" + dot(i, true) + "<div class='wm'>" + (inOil ? "<span class='oilmark'>" + OILS[oil.type].emoji + " " + OILS[oil.type].name.toLowerCase() + " fresh</span>" : "");
       if (!ids.length) h += "<span class='sub'>" + d.getDate() + "/" + (d.getMonth() + 1) + " · free</span>";
       ids.forEach(function (id) {
         var r = byId[id]; if (!r) return; var ri = runInfo(d, id), first = ymd(ri.start) === ymd(d), key = ymd(ri.start) + id;
@@ -568,6 +621,11 @@
     var cp = $("#copyl", el); if (cp) cp.onclick = function () { var t = "Veganew shopping list\n\n" + buy.map(function (b) { return "- " + b.n + (b.u === "pinch" ? "" : " " + fmt(b.amt, b.u)); }).join("\n"); try { navigator.clipboard.writeText(t); toast("Copied"); } catch (e) { toast("Could not copy"); } };
     $$("[data-sx]", el).forEach(function (b) { b.onclick = function () { scans = scans.filter(function (c) { return c.id !== b.dataset.sx; }); save("vn_scan", scans); render(); window.scrollTo(0, y0); }; });
     $$("[data-s]", el).forEach(function (b) { b.onchange = function () { suppOn[b.dataset.s] = b.checked; save("vn_supp", suppOn); }; });
+    var mk = $("#mkoil", el); if (mk) mk.onclick = function () { makeOilSheet("garlic", 150); };
+    var od = $("#odrop", el); if (od) od.onclick = function () { oil = null; save("vn_oil", oil); render(); };
+    var om = $("#omade2", el); if (om) om.onclick = function () { oil = { type: oilPlan.type, ml: oilPlan.ml, made: ymd(todayD()) }; oilPlan = null; save("vn_oil", oil); save("vn_oilplan", oilPlan); render(); toast("Great. Clock started"); };
+    var oc = $("#ocan", el); if (oc) oc.onclick = function () { oilPlan = null; save("vn_oilplan", oilPlan); render(); };
+    $$("[data-ou]", el).forEach(function (b) { b.onclick = function () { portionStage(byId[b.dataset.ou], null); }; });
     bindDrag(el, days);
   }
   var pcat = "Meal";
